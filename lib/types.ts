@@ -31,6 +31,16 @@ export interface StaffMember extends CafeMember {
   email: string | null;
 }
 
+export interface AdminCafeRow {
+  id: string;
+  name: string;
+  ownerEmail: string | null;
+  createdAt: string;
+  orders30: number;
+  isActive: boolean;
+  planExpiresAt: string | null;
+}
+
 export interface CafeTable {
   id: string;
   cafe_id: string;

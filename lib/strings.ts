@@ -384,8 +384,11 @@ export const strings = {
     activate: "Activate",
     deactivate: "Deactivate",
     saveExpiry: "Save expiry",
+    actions: "Actions",
     updated: "Cafe updated",
     notAuthorized: "You don't have access to this page.",
+    notAuthorizedBody:
+      "Platform admin access is limited to the emails listed in SUPER_ADMIN_EMAILS.",
     noCafes: "No cafes yet.",
   },
 } as const;
