@@ -27,6 +27,10 @@ export interface CafeMember {
   created_at: string;
 }
 
+export interface StaffMember extends CafeMember {
+  email: string | null;
+}
+
 export interface CafeTable {
   id: string;
   cafe_id: string;
