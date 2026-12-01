@@ -113,7 +113,7 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-stone-50/60">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white print:hidden lg:flex">
         <div className="flex h-16 items-center border-b px-5">
           <Link href="/dashboard" aria-label="Dashboard home">
             <Logo />
@@ -165,7 +165,7 @@ export function DashboardShell({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur print:hidden lg:hidden">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -260,8 +260,8 @@ export function DashboardShell({
         </DialogContent>
       </Dialog>
 
-      <main className="lg:pl-64">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="print:pl-0 lg:pl-64">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
           {children}
         </div>
       </main>
