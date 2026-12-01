@@ -133,6 +133,7 @@ export const strings = {
       "The code may be old or the table may have been removed. Please ask the staff for help.",
     emptyMenu: "No items yet — the cafe is still setting up its menu.",
     noResults: "No items match your search.",
+    other: "More",
     poweredBy: "Powered by",
   },
   cart: {
