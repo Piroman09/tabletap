@@ -110,10 +110,16 @@ export function DashboardShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const nav = role === "owner" ? ownerNav : staffNav;
+  const wide = pathname === "/dashboard/orders";
 
   return (
     <div className="min-h-screen bg-stone-50/60">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white print:hidden lg:flex">
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white print:hidden",
+          wide ? "xl:flex" : "lg:flex",
+        )}
+      >
         <div className="flex h-16 items-center border-b px-5">
           <Link href="/dashboard" aria-label="Dashboard home">
             <Logo />
@@ -165,7 +171,12 @@ export function DashboardShell({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur print:hidden lg:hidden">
+      <header
+        className={cn(
+          "sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur print:hidden",
+          wide ? "xl:hidden" : "lg:hidden",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -260,8 +271,13 @@ export function DashboardShell({
         </DialogContent>
       </Dialog>
 
-      <main className="print:pl-0 lg:pl-64">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
+      <main className={cn("print:pl-0", wide ? "xl:pl-64" : "lg:pl-64")}>
+        <div
+          className={cn(
+            "mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0",
+            wide ? "max-w-[1400px]" : "max-w-6xl",
+          )}
+        >
           {children}
         </div>
       </main>
