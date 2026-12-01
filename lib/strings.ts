@@ -58,6 +58,14 @@ export const strings = {
     resetLinkNeeded: "Open the reset link from your email to continue.",
     invalidReset: "This reset link is invalid or has expired.",
     demoHint: "Demo owner login",
+    asideTitle: "Every table gets a menu that answers back.",
+    asideBody:
+      "Guests scan, order and keep browsing without waiting for someone to catch their eye. Your kitchen sees it instantly.",
+    asidePoints: [
+      "A fast menu for every table",
+      "Live orders, with sound",
+      "Today's sales at a glance",
+    ],
   },
   landing: {
     eyebrow: "Built for independent cafes",
@@ -186,6 +194,10 @@ export const strings = {
     goodMorning: "Good morning",
     goodAfternoon: "Good afternoon",
     goodEvening: "Good evening",
+    noCafeTitle: "This account isn't linked to a cafe yet",
+    noCafeBody:
+      "Ask the cafe owner to send you a staff invite, or create your own cafe.",
+    logOut: "Log out",
   },
   kitchen: {
     title: "Live orders",
@@ -227,7 +239,10 @@ export const strings = {
     items: "Items",
     noCategories: "No categories yet — add your first category.",
     noItems: "No items yet — add your first item.",
+    noItemsInCategory: "No items in this category yet.",
     categoryName: "Category name",
+    editCategory: "Rename category",
+    editItem: "Edit item",
     itemName: "Item name",
     description: "Description",
     price: "Price (₹)",
@@ -248,6 +263,10 @@ export const strings = {
     replaceImage: "Replace photo",
     removeImage: "Remove photo",
     imageHint: "JPG, PNG or WebP. Resized to 800px automatically.",
+    invalidImageType: "Use a JPG, PNG or WebP image.",
+    imageTooLarge: "That image is larger than 2 MB. Please choose a smaller one.",
+    uploadFailed: "Could not upload the image. Please try again.",
+    saved: "Menu saved",
     uncategorised: "Uncategorised",
   },
   tables: {

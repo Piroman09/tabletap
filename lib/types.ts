@@ -130,6 +130,12 @@ export interface SessionContext {
   cafe: Cafe | null;
 }
 
+export interface AuthResult {
+  error?: string;
+  success?: string;
+}
+
+
 export interface PublicMenuData {
   cafe: Pick<
     Cafe,
