@@ -311,7 +311,7 @@ export const strings = {
     editTable: "Rename table",
     deleteTable: "Delete table?",
     deleteTableBody:
-      "The QR code will stop working. Past orders keep their table label.",
+      "The QR code will stop working. Past orders stay in your history but will no longer show this table.",
     active: "Active",
     inactive: "Inactive",
     scanHint: "Scan to open the menu",

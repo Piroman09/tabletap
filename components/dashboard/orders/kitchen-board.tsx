@@ -72,9 +72,6 @@ export function KitchenBoard({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);
-  const connectionRef = useRef<"connecting" | "live" | "reconnecting">(
-    "connecting",
-  );
   const highlightTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   const playSound = useCallback(() => {
@@ -130,8 +127,6 @@ export function KitchenBoard({
     }
 
     async function refreshOrders() {
-      if (connectionRef.current === "live") return;
-
       const { data, error } = await supabase
         .from("orders")
         .select("*, cafe_tables(label), order_items(*)")
@@ -215,11 +210,13 @@ export function KitchenBoard({
       .subscribe((status) => {
         if (!active) return;
         const next = status === "SUBSCRIBED" ? "live" : "reconnecting";
-        connectionRef.current = next;
         setConnection(next);
+        if (next === "live") void refreshOrders();
       });
 
-    const poll = setInterval(refreshOrders, 30_000);
+    // Reconcile periodically even while Realtime reports live, so a missed
+    // event cannot leave a stale board. Realtime remains the fast path.
+    const poll = setInterval(refreshOrders, 60_000);
 
     return () => {
       active = false;
