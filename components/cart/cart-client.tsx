@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -45,6 +45,7 @@ export function CartClient({
   const [customerNote, setCustomerNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   const canOrder = data.cafe.is_active && data.cafe.is_accepting_orders;
   const pausedMessage = !data.cafe.is_active
@@ -110,12 +111,14 @@ export function CartClient({
   async function placeOrder() {
     setError(null);
 
+    if (submittingRef.current) return;
     if (!canOrder) {
       setError(pausedMessage ?? strings.cart.paused);
       return;
     }
     if (lines.length === 0) return;
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const response = await fetch("/api/orders", {
@@ -148,6 +151,7 @@ export function CartClient({
     } catch {
       setError(strings.common.somethingWrong);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }

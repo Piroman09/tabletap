@@ -152,6 +152,16 @@ export async function POST(request: Request) {
     });
 
     if (rpcError) {
+      if (rpcError.message.toLowerCase().includes("rate_limit")) {
+        return NextResponse.json(
+          {
+            error:
+              "Too many orders from this table in a minute. Please wait a moment and try again.",
+          },
+          { status: 429 },
+        );
+      }
+
       console.error("create_order failed", rpcError);
       return NextResponse.json(
         { error: "Could not place the order. Please try again." },

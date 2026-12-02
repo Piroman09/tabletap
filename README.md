@@ -78,7 +78,10 @@ If you apply the SQL manually, verify in the Supabase dashboard:
   updates.
 - **Storage**: the `menu-images` bucket is public. If you create it by hand,
   set the same 2 MB/file and MIME-type limits.
-- **Authentication → Providers**: Email is enabled.
+- **Authentication → Providers**: Email is enabled. Add
+  `http://localhost:3000/auth/callback` (and the production equivalent later)
+  to **Authentication → URL Configuration → Redirect URLs** so password-reset
+  emails can return to the app.
 
 ## 3. Seed demo data (development only)
 
@@ -162,7 +165,7 @@ this variable server-side and redeploy after changing it in Vercel.
    Supabase URL and keys, and set `NEXT_PUBLIC_APP_URL` to the final domain.
 4. Deploy.
 5. In Supabase **Authentication → URL Configuration**, set the Site URL to the
-   production domain and add `https://your-domain.com/reset-password` to the
+   production domain and add `https://your-domain.com/auth/callback` to the
    redirect URLs so password-reset emails return to the app.
 6. Visit the deployed site, sign in, and open the dashboard.
 7. Open **Tables & QR codes**, download a QR, and scan it with a phone to
@@ -194,7 +197,9 @@ build.
 10. Confirm a cafe can never read or modify another cafe's rows. In Supabase,
     verify RLS is enabled on every public table and that the kitchen screen
     does not receive another cafe's Realtime events.
-11. Run `npm run lint` and `npm run build`; both must pass before deploying.
+11. Request a password reset, open the email link, set a new password, and log
+    in with it.
+12. Run `npm run lint` and `npm run build`; both must pass before deploying.
 
 ## Project structure
 

@@ -55,6 +55,7 @@ const staffNav = [
 ];
 
 function isActive(pathname: string, href: string) {
+  if (href === "/dashboard") return pathname === href;
   if (href === "/dashboard/orders") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

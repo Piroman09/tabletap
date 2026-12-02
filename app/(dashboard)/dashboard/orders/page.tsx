@@ -29,6 +29,7 @@ export default async function OrdersPage() {
       cafeId={cafe.id}
       currency={cafe.currency}
       initialOrders={(data ?? []) as OrderWithDetails[]}
+      initialNow={Date.now()}
     />
   );
 }

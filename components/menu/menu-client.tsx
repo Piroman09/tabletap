@@ -15,7 +15,7 @@ import { VegMark } from "@/components/menu/veg-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cartCount, loadCart, saveCart } from "@/lib/cart";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, roundMoney } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
 import type { MenuItem, PublicMenuData } from "@/lib/types";
@@ -114,9 +114,23 @@ export function MenuClient({
       : null;
 
   useEffect(() => {
-    setQuantities(loadCart(qrToken));
+    const stored = loadCart(qrToken);
+    const available = new Set(
+      data.items.filter((item) => item.is_available).map((item) => item.id),
+    );
+    const valid: Record<string, number> = {};
+
+    for (const [id, quantity] of Object.entries(stored)) {
+      if (available.has(id)) valid[id] = quantity;
+    }
+
+    setQuantities(valid);
     setHydrated(true);
-  }, [qrToken]);
+
+    if (Object.keys(valid).length !== Object.keys(stored).length) {
+      saveCart(qrToken, valid);
+    }
+  }, [data.items, qrToken]);
 
   useEffect(() => {
     if (hydrated) saveCart(qrToken, quantities);
@@ -136,9 +150,15 @@ export function MenuClient({
   );
   const uncategorisedItems = filteredItems.filter((item) => !item.category_id);
   const itemCount = cartCount(quantities);
-  const total = data.items.reduce(
-    (sum, item) => sum + (quantities[item.id] ?? 0) * Number(item.price),
-    0,
+  const subtotal = roundMoney(
+    data.items.reduce(
+      (sum, item) => sum + (quantities[item.id] ?? 0) * Number(item.price),
+      0,
+    ),
+  );
+  const taxPercent = Number(data.cafe.tax_percent);
+  const total = roundMoney(
+    subtotal + (taxPercent > 0 ? (subtotal * taxPercent) / 100 : 0),
   );
 
   function setQuantity(item: MenuItem, next: number) {

@@ -99,10 +99,20 @@ create index if not exists orders_cafe_created_idx
   on public.orders (cafe_id, created_at desc);
 create index if not exists orders_cafe_status_idx
   on public.orders (cafe_id, status);
+create index if not exists orders_table_created_idx
+  on public.orders (table_id, created_at desc);
+create index if not exists order_items_order_idx
+  on public.order_items (order_id);
 create index if not exists menu_items_cafe_category_idx
   on public.menu_items (cafe_id, category_id);
+create index if not exists cafe_tables_cafe_idx
+  on public.cafe_tables (cafe_id);
 create index if not exists cafe_tables_qr_token_idx
   on public.cafe_tables (qr_token);
+create index if not exists categories_cafe_idx
+  on public.categories (cafe_id);
+create index if not exists cafe_members_user_idx
+  on public.cafe_members (user_id);
 
 -- ---------------------------------------------------------------------------
 -- Helper functions
@@ -190,6 +200,17 @@ begin
 
   -- Serialise order-number allocation for this cafe.
   perform pg_advisory_xact_lock(hashtext(p_cafe_id::text));
+
+  -- Enforce the per-table rate limit atomically. The API checks this too,
+  -- but concurrent requests must not be able to slip past that check.
+  if (
+    select count(*)
+    from public.orders o
+    where o.table_id = p_table_id
+      and o.created_at >= now() - interval '1 minute'
+  ) >= 5 then
+    raise exception 'RATE_LIMIT';
+  end if;
 
   v_order_number := public.next_order_number(p_cafe_id);
 
@@ -457,7 +478,7 @@ declare
   folder text;
 begin
   folder := (storage.foldername(object_name))[1];
-  if folder is null or folder !~ '^[0-9a-fA-F-]{36}$' then
+  if folder is null or folder !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
     return false;
   end if;
   return public.is_cafe_owner(folder::uuid);

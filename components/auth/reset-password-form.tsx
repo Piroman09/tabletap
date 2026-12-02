@@ -18,7 +18,7 @@ import { resetPasswordSchema } from "@/lib/validations";
 
 type ResetInput = { password: string };
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ linkError = false }: { linkError?: boolean }) {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [hasSession, setHasSession] = useState(false);
@@ -105,8 +105,13 @@ export function ResetPasswordForm() {
         </p>
       ) : !hasSession ? (
         <div className="mt-7 space-y-4">
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {strings.auth.resetLinkNeeded}
+          <p
+            role={linkError ? "alert" : undefined}
+            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          >
+            {linkError
+              ? strings.auth.invalidReset
+              : strings.auth.resetLinkNeeded}
           </p>
           <Button asChild variant="outline">
             <Link href="/forgot-password">{strings.auth.sendReset}</Link>

@@ -48,10 +48,12 @@ export function KitchenBoard({
   cafeId,
   currency,
   initialOrders,
+  initialNow,
 }: {
   cafeId: string;
   currency: string;
   initialOrders: OrderWithDetails[];
+  initialNow: number;
 }) {
   const [orders, setOrders] = useState<OrderWithDetails[]>(() =>
     sortOrders(initialOrders),
@@ -68,7 +70,7 @@ export function KitchenBoard({
     null,
   );
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => initialNow);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);

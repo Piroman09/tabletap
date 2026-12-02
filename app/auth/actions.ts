@@ -27,6 +27,9 @@ function firstIssue(
 function safeNextPath(value: unknown) {
   if (typeof value !== "string") return "/dashboard";
   if (!value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  // Backslashes can be normalised to slashes by browsers and turn a path
+  // into a protocol-relative external URL.
+  if (value.includes("\\")) return "/dashboard";
   if (
     value.startsWith("/login") ||
     value.startsWith("/signup") ||
@@ -188,7 +191,7 @@ export async function forgotPasswordAction(input: unknown): Promise<AuthResult> 
   const supabase = createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsed.data.email.toLowerCase(),
-    { redirectTo: `${APP_URL}/reset-password` },
+    { redirectTo: `${APP_URL}/auth/callback` },
   );
 
   if (error) {
