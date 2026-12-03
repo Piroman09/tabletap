@@ -22,6 +22,8 @@ manually.
   codes, staff invites, and cafe settings.
 - **Super admin** at `/admin`: all cafes, owner email, 30-day order counts,
   active/inactive status, and plan expiry.
+- **Plan expiry**: owners see a last-day renewal warning; after expiry the menu
+  stays visible but new orders are paused until an admin extends the plan.
 - **Security**: Row Level Security on every table, server-authoritative
   pricing, service role isolated to server-only code, random QR and public
   order tokens, zod validation, and a per-table order rate limit.
@@ -142,6 +144,7 @@ demo1234
 Run the checks:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```
@@ -191,15 +194,21 @@ build.
    and uses the database price.
 7. Pause ordering in Settings and confirm the menu still renders with the
    paused message and order creation is blocked.
-8. Sign in as staff and confirm only `/dashboard/orders` is available; typing
+8. Set a cafe's plan expiry to today and confirm the owner dashboard shows the
+   last-day warning. Set it to yesterday and confirm the menu stays visible but
+   ordering is paused, including direct order requests. Extend the plan in
+   `/admin` and confirm ordering resumes. Renewal is manual; there is no online
+   payment flow.
+9. Sign in as staff and confirm only `/dashboard/orders` is available; typing
    an owner URL redirects away.
-9. Sign in as a non-super-admin and confirm `/admin` is unavailable.
-10. Confirm a cafe can never read or modify another cafe's rows. In Supabase,
+10. Sign in as a non-super-admin and confirm `/admin` is unavailable.
+11. Confirm a cafe can never read or modify another cafe's rows. In Supabase,
     verify RLS is enabled on every public table and that the kitchen screen
     does not receive another cafe's Realtime events.
-11. Request a password reset, open the email link, set a new password, and log
+12. Request a password reset, open the email link, set a new password, and log
     in with it.
-12. Run `npm run lint` and `npm run build`; both must pass before deploying.
+13. Run `npm test`, `npm run lint`, and `npm run build`; all must pass before
+    deploying.
 
 ## Project structure
 
@@ -237,6 +246,7 @@ supabase/seed.sql       Development demo data
   says so.
 - Subscription billing and customer online payments are intentionally out of
   scope for v1. Orders are pay-at-counter and cafe activation/expiry is managed
-  manually in `/admin`.
+  manually in `/admin`. There is no online renewal flow; an admin extends
+  `plan_expires_at` after an off-app payment.
 - A user currently belongs to one cafe; the dashboard loads their first
   membership.
