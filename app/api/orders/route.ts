@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createOrderSchema } from "@/lib/validations";
 import { roundMoney } from "@/lib/format";
+import { isPlanExpired, orderingBlockReason } from "@/lib/plan";
+import { strings } from "@/lib/strings";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ type CafeRow = {
   id: string;
   is_active: boolean;
   is_accepting_orders: boolean;
+  plan_expires_at: string | null;
   tax_percent: number | string;
   currency: string;
 };
@@ -60,6 +63,40 @@ export async function POST(request: Request) {
       );
     }
 
+    const { data: cafeData } = await admin
+      .from("cafes")
+      .select(
+        "id, is_active, is_accepting_orders, plan_expires_at, tax_percent, currency",
+      )
+      .eq("id", table.cafe_id)
+      .maybeSingle();
+
+    const cafe = cafeData as CafeRow | null;
+    if (!cafe) {
+      return NextResponse.json(
+        { error: strings.menu.orderingPaused },
+        { status: 409 },
+      );
+    }
+
+    const block = orderingBlockReason({
+      isActive: cafe.is_active,
+      isAcceptingOrders: cafe.is_accepting_orders,
+      planExpired: isPlanExpired(cafe.plan_expires_at),
+    });
+
+    if (block) {
+      return NextResponse.json(
+        {
+          error:
+            block === "plan_expired"
+              ? strings.plan.menuPaused
+              : strings.menu.orderingPaused,
+        },
+        { status: 409 },
+      );
+    }
+
     const { count } = await admin
       .from("orders")
       .select("id", { count: "exact", head: true })
@@ -73,20 +110,6 @@ export async function POST(request: Request) {
             "Too many orders from this table in a minute. Please wait a moment and try again.",
         },
         { status: 429 },
-      );
-    }
-
-    const { data: cafeData } = await admin
-      .from("cafes")
-      .select("id, is_active, is_accepting_orders, tax_percent, currency")
-      .eq("id", table.cafe_id)
-      .maybeSingle();
-
-    const cafe = cafeData as CafeRow | null;
-    if (!cafe || !cafe.is_active || !cafe.is_accepting_orders) {
-      return NextResponse.json(
-        { error: "Ordering is paused — please order at the counter." },
-        { status: 409 },
       );
     }
 

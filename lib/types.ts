@@ -160,10 +160,12 @@ export interface PublicMenuData {
     | "tax_percent"
     | "is_accepting_orders"
     | "is_active"
+    | "plan_expires_at"
   >;
   table: Pick<CafeTable, "id" | "label" | "qr_token">;
   categories: Category[];
   items: MenuItem[];
+  planExpired: boolean;
 }
 
 export function tableLabel(join: OrderTableJoin): string | null {

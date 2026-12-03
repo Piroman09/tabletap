@@ -27,6 +27,7 @@ import {
   saveCart,
 } from "@/lib/cart";
 import { formatCurrency, roundMoney } from "@/lib/format";
+import { orderingBlockReason } from "@/lib/plan";
 import { strings } from "@/lib/strings";
 import type { PublicMenuData } from "@/lib/types";
 
@@ -47,12 +48,20 @@ export function CartClient({
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
-  const canOrder = data.cafe.is_active && data.cafe.is_accepting_orders;
-  const pausedMessage = !data.cafe.is_active
-    ? strings.menu.cafeInactive
-    : !data.cafe.is_accepting_orders
-      ? strings.menu.orderingPaused
-      : null;
+  const block = orderingBlockReason({
+    isActive: data.cafe.is_active,
+    isAcceptingOrders: data.cafe.is_accepting_orders,
+    planExpired: data.planExpired,
+  });
+  const canOrder = block === null;
+  const pausedMessage =
+    block === "inactive"
+      ? strings.menu.cafeInactive
+      : block === "plan_expired"
+        ? strings.plan.menuPaused
+        : block === "paused"
+          ? strings.menu.orderingPaused
+          : null;
 
   useEffect(() => {
     const stored = loadCart(qrToken);

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_noStore as noStore } from "next/cache";
+import { isPlanExpired } from "@/lib/plan";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Category, MenuItem, PublicMenuData } from "@/lib/types";
 
@@ -27,7 +28,7 @@ export async function getPublicMenu(
   const { data, error } = await admin
     .from("cafe_tables")
     .select(
-      "id, label, qr_token, is_active, cafe_id, cafes(id, name, logo_url, currency, tax_percent, is_accepting_orders, is_active)",
+      "id, label, qr_token, is_active, cafe_id, cafes(id, name, logo_url, currency, tax_percent, is_accepting_orders, is_active, plan_expires_at)",
     )
     .eq("qr_token", qrToken)
     .maybeSingle();
@@ -71,5 +72,6 @@ export async function getPublicMenu(
     },
     categories: visibleCategories,
     items: visibleItems,
+    planExpired: isPlanExpired(cafe.plan_expires_at),
   };
 }
