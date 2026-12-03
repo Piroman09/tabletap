@@ -370,6 +370,15 @@ export const strings = {
     removeLogo: "Remove logo",
     logoUploaded: "Logo uploaded",
   },
+  plan: {
+    lastDayTitle: "Today is your last day",
+    lastDayBody: "Contact us to renew and keep your cafe online.",
+    expiredTitle: "Your plan has expired",
+    expiredBody: "New orders are paused. Contact us to renew.",
+    expiredOn: "Expired on",
+    contact: "Contact to renew",
+    menuPaused: "This cafe's plan has expired. Ordering is paused.",
+  },
   admin: {
     title: "Platform admin",
     subtitle: "All cafes on the platform.",

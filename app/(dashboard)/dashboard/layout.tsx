@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/auth/actions";
 import { Logo } from "@/components/logo";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { PlanBanner } from "@/components/dashboard/plan-banner";
 import { Button } from "@/components/ui/button";
 import { getSessionContext, isSuperAdminEmail } from "@/lib/auth";
 import { strings } from "@/lib/strings";
@@ -17,6 +18,11 @@ export default async function DashboardLayout({
   if (!context) redirect("/login");
 
   const superAdmin = isSuperAdminEmail(context.user.email);
+  const supportEmail =
+    (process.env.SUPER_ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean)[0] ?? null;
 
   if (!context.membership || !context.cafe) {
     if (superAdmin) redirect("/admin");
@@ -53,6 +59,12 @@ export default async function DashboardLayout({
       role={context.membership.role}
       isSuperAdmin={superAdmin}
     >
+      {context.membership.role === "owner" && (
+        <PlanBanner
+          planExpiresAt={context.cafe.plan_expires_at}
+          supportEmail={supportEmail}
+        />
+      )}
       {children}
     </DashboardShell>
   );
