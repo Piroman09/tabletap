@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { logoutAction } from "@/app/auth/actions";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -114,10 +115,10 @@ export function DashboardShell({
   const wide = pathname === "/dashboard/orders";
 
   return (
-    <div className="min-h-screen bg-stone-50/60">
+    <div className="min-h-screen bg-background print:bg-white">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white print:hidden",
+          "fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-card print:hidden",
           wide ? "xl:flex" : "lg:flex",
         )}
       >
@@ -149,6 +150,12 @@ export function DashboardShell({
           )}
         </div>
         <div className="border-t p-3">
+          <div className="mb-1 flex items-center justify-between px-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              {strings.theme.label}
+            </span>
+            <ThemeToggle />
+          </div>
           <div className="flex items-center gap-3 rounded-lg px-2 py-2">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
               {initials(cafeName) || "T"}
@@ -174,7 +181,7 @@ export function DashboardShell({
 
       <header
         className={cn(
-          "sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur print:hidden",
+          "sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/95 px-4 backdrop-blur print:hidden",
           wide ? "xl:hidden" : "lg:hidden",
         )}
       >
@@ -191,39 +198,42 @@ export function DashboardShell({
             {cafeName}
           </p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
-              aria-label="Account menu"
-            >
-              {initials(userEmail) || "U"}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuLabel className="font-normal">
-              <p className="text-xs text-muted-foreground">Signed in as</p>
-              <p className="truncate text-sm font-medium">{userEmail}</p>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {isSuperAdmin && (
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+                aria-label="Account menu"
+              >
+                {initials(userEmail) || "U"}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="font-normal">
+                <p className="text-xs text-muted-foreground">Signed in as</p>
+                <p className="truncate text-sm font-medium">{userEmail}</p>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {isSuperAdmin && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin">
+                    <ShieldCheck className="mr-2 h-4 w-4" />
+                    {strings.nav.admin}
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
-                <Link href="/admin">
-                  <ShieldCheck className="mr-2 h-4 w-4" />
-                  {strings.nav.admin}
-                </Link>
+                <form action={logoutAction} className="w-full">
+                  <button type="submit" className="flex w-full items-center">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    {strings.nav.logout}
+                  </button>
+                </form>
               </DropdownMenuItem>
-            )}
-            <DropdownMenuItem asChild>
-              <form action={logoutAction} className="w-full">
-                <button type="submit" className="flex w-full items-center">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  {strings.nav.logout}
-                </button>
-              </form>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </header>
 
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>

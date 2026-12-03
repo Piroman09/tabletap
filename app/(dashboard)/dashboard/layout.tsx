@@ -28,8 +28,8 @@ export default async function DashboardLayout({
     if (superAdmin) redirect("/admin");
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-stone-50 px-6">
-        <div className="w-full max-w-md rounded-2xl border bg-white p-7 text-center shadow-sm">
+      <main className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="w-full max-w-md rounded-2xl border bg-card p-7 text-center shadow-sm">
           <Logo className="justify-center" />
           <h1 className="mt-6 font-display text-2xl font-bold tracking-tight">
             {strings.dashboard.noCafeTitle}

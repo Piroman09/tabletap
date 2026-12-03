@@ -27,6 +27,10 @@ const config: Config = {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          foreground: "hsl(var(--brand-foreground))",
+        },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
@@ -77,12 +81,12 @@ const config: Config = {
           to: { height: "0" },
         },
         "order-flash": {
-          "0%, 100%": { boxShadow: "0 0 0 0 rgba(234, 88, 12, 0)" },
+          "0%, 100%": { boxShadow: "0 0 0 0 hsl(var(--order-flash) / 0)" },
           "25%": {
-            boxShadow: "0 0 0 4px rgba(234, 88, 12, 0.45)",
-            backgroundColor: "rgb(255 247 237)",
+            boxShadow: "0 0 0 4px hsl(var(--order-flash) / 0.45)",
+            backgroundColor: "hsl(var(--order-flash) / 0.12)",
           },
-          "75%": { boxShadow: "0 0 0 4px rgba(234, 88, 12, 0.25)" },
+          "75%": { boxShadow: "0 0 0 4px hsl(var(--order-flash) / 0.25)" },
         },
         "sound-pulse": {
           "0%, 100%": { transform: "scale(1)" },

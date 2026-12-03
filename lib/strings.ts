@@ -33,6 +33,14 @@ export const strings = {
     signup: "Get started",
     openMenu: "Open menu",
   },
+  theme: {
+    label: "Theme",
+    change: "Change theme",
+    light: "Light",
+    dark: "Dark",
+    system: "System",
+    hint: "Saved on this device.",
+  },
   auth: {
     loginTitle: "Welcome back",
     loginSubtitle: "Log in to manage your cafe.",
@@ -351,6 +359,8 @@ export const strings = {
   settings: {
     title: "Settings",
     subtitle: "Cafe details, taxes and ordering.",
+    appearance: "Appearance",
+    appearanceHint: "Choose how TableTap looks on this device.",
     cafeProfile: "Cafe profile",
     name: "Cafe name",
     logo: "Logo",
