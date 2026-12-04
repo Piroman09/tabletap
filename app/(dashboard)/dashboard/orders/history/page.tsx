@@ -115,7 +115,7 @@ export default async function OrderHistoryPage({
 
       <form
         method="get"
-        className="mt-6 grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end"
+        className="mt-6 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end"
       >
         <div>
           <label
@@ -168,14 +168,14 @@ export default async function OrderHistoryPage({
       {invalidRange ? (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
         >
           {strings.history.invalidRange}
         </div>
       ) : (
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border bg-white px-4 py-3">
+            <div className="rounded-xl border bg-card px-4 py-3">
               <p className="text-xs text-muted-foreground">
                 {strings.history.orders}
               </p>
@@ -183,7 +183,7 @@ export default async function OrderHistoryPage({
                 {orders.length}
               </p>
             </div>
-            <div className="rounded-xl border bg-white px-4 py-3">
+            <div className="rounded-xl border bg-card px-4 py-3">
               <p className="text-xs text-muted-foreground">
                 {strings.history.sales}
               </p>
@@ -191,7 +191,7 @@ export default async function OrderHistoryPage({
                 {formatCurrency(sales, cafe.currency)}
               </p>
             </div>
-            <div className="rounded-xl border bg-white px-4 py-3">
+            <div className="rounded-xl border bg-card px-4 py-3">
               <p className="text-xs text-muted-foreground">
                 {strings.history.average}
               </p>
@@ -202,8 +202,8 @@ export default async function OrderHistoryPage({
           </div>
 
           {orders.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed bg-white px-6 py-14 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-muted-foreground">
+            <div className="mt-6 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                 <History className="h-6 w-6" />
               </span>
               <h2 className="mt-4 font-display text-xl font-semibold">
@@ -224,7 +224,7 @@ export default async function OrderHistoryPage({
                 return (
                   <details
                     key={order.id}
-                    className="group rounded-xl border bg-white"
+                    className="group rounded-xl border bg-card"
                   >
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 [&::-webkit-details-marker]:hidden">
                       <div className="flex items-center gap-3">
@@ -279,11 +279,11 @@ export default async function OrderHistoryPage({
                       </div>
 
                       {order.customer_note && (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-500/30 dark:bg-amber-500/10">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-200">
                             {strings.history.note}
                           </p>
-                          <p className="mt-0.5 whitespace-pre-wrap text-sm text-amber-950">
+                          <p className="mt-0.5 whitespace-pre-wrap text-sm text-amber-950 dark:text-amber-100">
                             {order.customer_note}
                           </p>
                         </div>

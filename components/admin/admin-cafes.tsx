@@ -60,7 +60,7 @@ export function AdminCafes({ cafes }: { cafes: AdminCafeRow[] }) {
 
   if (cafes.length === 0) {
     return (
-      <div className="mt-6 rounded-xl border border-dashed bg-white px-6 py-14 text-center">
+      <div className="mt-6 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
         <p className="font-display text-xl font-semibold">
           {strings.admin.noCafes}
         </p>
@@ -69,10 +69,10 @@ export function AdminCafes({ cafes }: { cafes: AdminCafeRow[] }) {
   }
 
   return (
-    <div className="mt-6 overflow-hidden rounded-xl border bg-white">
+    <div className="mt-6 overflow-hidden rounded-xl border bg-card">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[960px] text-left text-sm">
-          <thead className="border-b bg-stone-50 text-[11px] uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-4 py-3 font-semibold">
                 {strings.admin.cafe}

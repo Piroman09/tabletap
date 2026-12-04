@@ -34,7 +34,7 @@ function sortOrders(orders: OrderWithDetails[]) {
 
 function EmptyColumn() {
   return (
-    <div className="rounded-xl border border-dashed bg-white/60 px-4 py-8 text-center">
+    <div className="rounded-xl border border-dashed bg-card/60 px-4 py-8 text-center">
       <ClipboardCheck className="mx-auto h-5 w-5 text-muted-foreground/60" />
       <p className="mt-2 text-sm font-medium">{strings.kitchen.noOrders}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
@@ -352,8 +352,8 @@ export function KitchenBoard({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
               connection === "live"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-amber-200 bg-amber-50 text-amber-900",
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+                : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200",
             )}
           >
             <span

@@ -128,7 +128,7 @@ export default async function DashboardPage() {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="rounded-xl border bg-white p-5">
+            <div key={stat.label} className="rounded-xl border bg-card p-5">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-muted-foreground">
                   {stat.label}
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
         </Card>
 
         {showOnboarding ? (
-          <div className="rounded-xl border border-dashed bg-white p-6">
+          <div className="rounded-xl border border-dashed bg-card p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl font-semibold">
                 {strings.dashboard.onboardingTitle}
@@ -202,7 +202,7 @@ export default async function DashboardPage() {
               <li>
                 <Link
                   href="/dashboard/menu"
-                  className="flex items-center gap-3 rounded-lg border bg-stone-50/60 px-3 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-primary/[0.02]"
+                  className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-primary/[0.02]"
                 >
                   {(menuCount ?? 0) > 0 ? (
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
               <li>
                 <Link
                   href="/dashboard/tables"
-                  className="flex items-center gap-3 rounded-lg border bg-stone-50/60 px-3 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-primary/[0.02]"
+                  className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-primary/[0.02]"
                 >
                   {(tableCount ?? 0) > 0 ? (
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
@@ -234,7 +234,7 @@ export default async function DashboardPage() {
             </ul>
           </div>
         ) : (
-          <div className="flex flex-col justify-center rounded-xl border bg-white p-6">
+          <div className="flex flex-col justify-center rounded-xl border bg-card p-6">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
               <ClipboardList className="h-5 w-5" />
             </span>

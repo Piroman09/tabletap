@@ -57,8 +57,9 @@ export function OrderCard({
   return (
     <article
       className={cn(
-        "relative rounded-xl border bg-white p-4 shadow-sm transition-[box-shadow,background-color,border-color] duration-500",
-        aged && "border-amber-300 bg-amber-50/60",
+        "relative rounded-xl border bg-card p-4 shadow-sm transition-[box-shadow,background-color,border-color] duration-500",
+        aged &&
+          "border-amber-300 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-500/10",
         highlighted && "border-primary/40 ring-2 ring-primary/40",
       )}
     >
@@ -110,11 +111,11 @@ export function OrderCard({
       </ul>
 
       {order.customer_note && (
-        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">
+        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-500/30 dark:bg-amber-500/10">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-200">
             {strings.kitchen.customerNote}
           </p>
-          <p className="mt-0.5 whitespace-pre-wrap text-sm text-amber-950">
+          <p className="mt-0.5 whitespace-pre-wrap text-sm text-amber-950 dark:text-amber-100">
             {order.customer_note}
           </p>
         </div>
