@@ -27,6 +27,8 @@
     --input: 24 12% 86%;
     --ring: 155 55% 23%;
     --order-flash: 25 95% 53%;
+    --veg: 142 72% 29%;
+    --nonveg: 15 79% 34%;
     --radius: 0.75rem;
     color-scheme: light;
   }
@@ -54,6 +56,8 @@
     --input: 30 8% 24%;
     --ring: 155 45% 55%;
     --order-flash: 25 95% 60%;
+    --veg: 142 69% 58%;
+    --nonveg: 27 96% 61%;
   }
 
   * {

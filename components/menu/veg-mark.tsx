@@ -19,8 +19,8 @@ export function VegMark({
       className={cn(
         "shrink-0",
         isVeg
-          ? "text-green-700 dark:text-green-400"
-          : "text-orange-800 dark:text-orange-400",
+          ? "text-veg"
+          : "text-nonveg",
         className,
       )}
     >

@@ -55,6 +55,8 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        veg: "hsl(var(--veg))",
+        nonveg: "hsl(var(--nonveg))",
       },
       borderRadius: {
         lg: "var(--radius)",
