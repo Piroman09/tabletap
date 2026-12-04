@@ -361,7 +361,7 @@ export function KitchenBoard({
                 "h-1.5 w-1.5 rounded-full",
                 connection === "live"
                   ? "bg-emerald-500"
-                  : "animate-pulse bg-amber-500",
+                  : "animate-pulse bg-amber-500 motion-reduce:animate-none",
               )}
             />
             {connectionLabel}

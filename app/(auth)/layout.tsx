@@ -43,7 +43,7 @@ export default function AuthLayout({
           </ul>
         </div>
 
-        <p className="relative text-sm text-brand-foreground/50">
+        <p className="relative text-sm text-brand-foreground/70">
           {strings.brand} · {strings.tagline}
         </p>
       </aside>

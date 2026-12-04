@@ -29,7 +29,7 @@ const statusStyles: Record<OrderStatus, string> = {
     "bg-orange-100 text-orange-900 dark:bg-orange-500/15 dark:text-orange-200",
   ready:
     "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200",
-  served: "bg-muted text-muted-foreground",
+  served: "bg-muted text-secondary-foreground",
   cancelled:
     "bg-destructive/10 text-destructive dark:bg-destructive/15 dark:text-red-300",
 };
@@ -268,7 +268,7 @@ export function OrderTracker({
             </Button>
           )}
           <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
             {strings.tracking.refreshing}
           </p>
         </div>

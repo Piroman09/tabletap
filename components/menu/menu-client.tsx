@@ -273,7 +273,7 @@ export function MenuClient({
                 "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 activeCategory === "all"
                   ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground",
+                  : "bg-muted text-secondary-foreground",
               )}
             >
               {strings.menu.all}
@@ -287,7 +287,7 @@ export function MenuClient({
                   "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                   activeCategory === category.id
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground",
+                    : "bg-muted text-secondary-foreground",
                 )}
               >
                 {category.name}
@@ -301,7 +301,7 @@ export function MenuClient({
                   "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                   activeCategory === "other"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground",
+                    : "bg-muted text-secondary-foreground",
                 )}
               >
                 {strings.menu.other}
