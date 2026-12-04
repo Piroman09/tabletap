@@ -75,7 +75,7 @@ function TableQr({ table }: { table: CafeTable }) {
 
   if (failed) {
     return (
-      <div className="flex h-40 w-40 items-center justify-center rounded-xl border bg-stone-50 text-center text-xs text-muted-foreground">
+      <div className="flex h-40 w-40 items-center justify-center rounded-xl border bg-muted text-center text-xs text-muted-foreground">
         Could not generate QR
       </div>
     );
@@ -290,7 +290,7 @@ export function TablesManager({
       </div>
 
       {tables.length === 0 ? (
-        <div className="rounded-xl border border-dashed bg-white px-6 py-14 text-center">
+        <div className="rounded-xl border border-dashed bg-card px-6 py-14 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <QrCode className="h-6 w-6" />
           </span>

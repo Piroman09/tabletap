@@ -42,7 +42,7 @@ export function LogoField({
     <div>
       <p className="text-sm font-medium">{strings.settings.logo}</p>
       <div className="mt-2 flex items-center gap-3">
-        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-stone-50">
+        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted">
           {value ? (
             <Image
               src={value}

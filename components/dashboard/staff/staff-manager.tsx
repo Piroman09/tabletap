@@ -71,7 +71,7 @@ export function StaffManager({
       </Card>
 
       {staffCount === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed bg-white px-6 py-12 text-center">
+        <div className="mt-6 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Users className="h-6 w-6" />
           </span>

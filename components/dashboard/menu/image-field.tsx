@@ -45,7 +45,7 @@ export function ImageField({
     <div>
       <p className="text-sm font-medium">{strings.menuAdmin.image}</p>
       <div className="mt-2 flex items-center gap-3">
-        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-stone-50">
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
           {value ? (
             <Image
               src={value}

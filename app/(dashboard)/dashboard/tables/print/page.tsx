@@ -34,7 +34,7 @@ export default async function PrintTablesPage() {
   );
 
   return (
-    <div className="bg-white">
+    <div className="theme-light bg-white">
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="outline">
           <Link href="/dashboard/tables">

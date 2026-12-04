@@ -106,14 +106,14 @@ export function StaffInviteDialog({
             </DialogHeader>
 
             {result.existing ? (
-              <p className="rounded-lg border bg-stone-50 px-3 py-3 text-sm text-muted-foreground">
+              <p className="rounded-lg border bg-muted/40 px-3 py-3 text-sm text-muted-foreground">
                 {strings.staff.existingAccount}
               </p>
             ) : (
               <div>
                 <Label>{strings.staff.tempPassword}</Label>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <code className="flex h-11 flex-1 items-center rounded-lg border bg-stone-50 px-3 font-mono text-sm">
+                  <code className="flex h-11 flex-1 items-center rounded-lg border bg-muted px-3 font-mono text-sm">
                     {result.tempPassword}
                   </code>
                   <Button

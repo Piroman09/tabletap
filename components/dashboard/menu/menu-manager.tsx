@@ -79,7 +79,7 @@ function ItemRow({
     <div className="py-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-stone-50">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
             {item.image_url ? (
               <Image
                 src={item.image_url}
@@ -89,7 +89,7 @@ function ItemRow({
                 className="h-14 w-14 object-cover"
               />
             ) : (
-              <UtensilsCrossed className="h-5 w-5 text-stone-300" />
+              <UtensilsCrossed className="h-5 w-5 text-muted-foreground/50" />
             )}
           </div>
           <div className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ export function MenuManager({
       </div>
 
       {!hasAnything ? (
-        <div className="rounded-xl border border-dashed bg-white px-6 py-14 text-center">
+        <div className="rounded-xl border border-dashed bg-card px-6 py-14 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <UtensilsCrossed className="h-6 w-6" />
           </span>
@@ -271,14 +271,14 @@ export function MenuManager({
             return (
               <section
                 key={category.id}
-                className="overflow-hidden rounded-xl border bg-white"
+                className="overflow-hidden rounded-xl border bg-card"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-stone-50/60 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-4 py-3">
                   <div className="flex min-w-0 items-center gap-2">
                     <h2 className="truncate font-display text-lg font-semibold">
                       {category.name}
                     </h2>
-                    <span className="rounded-full bg-stone-200/70 px-2 py-0.5 text-xs font-medium text-stone-600">
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                       {categoryItems.length}
                     </span>
                     {!category.is_visible && (
@@ -393,8 +393,8 @@ export function MenuManager({
           })}
 
           {uncategorised.length > 0 && (
-            <section className="overflow-hidden rounded-xl border bg-white">
-              <div className="border-b bg-stone-50/60 px-4 py-3">
+            <section className="overflow-hidden rounded-xl border bg-card">
+              <div className="border-b bg-muted/50 px-4 py-3">
                 <h2 className="font-display text-lg font-semibold">
                   {strings.menuAdmin.uncategorised}
                 </h2>
