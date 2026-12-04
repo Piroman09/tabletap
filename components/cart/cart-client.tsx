@@ -166,7 +166,7 @@ export function CartClient({
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-2xl px-4 pb-12 pt-5">
         <Link
           href={`/m/${qrToken}`}
@@ -186,13 +186,13 @@ export function CartClient({
         </div>
 
         {pausedMessage && (
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             {pausedMessage}
           </p>
         )}
 
         {removedCount > 0 && (
-          <p className="mt-4 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
             {strings.cart.unavailable}
           </p>
         )}
@@ -204,8 +204,8 @@ export function CartClient({
             <Skeleton className="h-32 rounded-xl" />
           </div>
         ) : lines.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-dashed bg-white px-6 py-16 text-center">
-            <ShoppingBag className="mx-auto h-8 w-8 text-stone-300" />
+          <div className="mt-5 rounded-xl border border-dashed bg-card px-6 py-16 text-center">
+            <ShoppingBag className="mx-auto h-8 w-8 text-muted-foreground/50" />
             <h2 className="mt-3 font-display text-xl font-semibold">
               {strings.cart.empty}
             </h2>
@@ -218,11 +218,11 @@ export function CartClient({
           </div>
         ) : (
           <>
-            <section className="mt-5 rounded-xl border bg-white px-4">
+            <section className="mt-5 rounded-xl border bg-card px-4">
               <div className="divide-y">
                 {lines.map(({ item, quantity, lineTotal }) => (
                   <div key={item.id} className="flex gap-3 py-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-stone-50">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
                       {item.image_url ? (
                         <Image
                           src={item.image_url}
@@ -232,7 +232,7 @@ export function CartClient({
                           className="h-14 w-14 object-cover"
                         />
                       ) : (
-                        <UtensilsCrossed className="h-5 w-5 text-stone-300" />
+                        <UtensilsCrossed className="h-5 w-5 text-muted-foreground/50" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -270,7 +270,7 @@ export function CartClient({
               </div>
             </section>
 
-            <section className="mt-4 space-y-4 rounded-xl border bg-white p-4">
+            <section className="mt-4 space-y-4 rounded-xl border bg-card p-4">
               <div className="space-y-2">
                 <Label htmlFor="customer-name">
                   {strings.cart.name}{" "}
@@ -304,7 +304,7 @@ export function CartClient({
               </div>
             </section>
 
-            <section className="mt-4 rounded-xl border bg-white p-4">
+            <section className="mt-4 rounded-xl border bg-card p-4">
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">

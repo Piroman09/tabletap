@@ -24,11 +24,14 @@ const steps: Array<{ status: OrderStatus; label: string }> = [
 ];
 
 const statusStyles: Record<OrderStatus, string> = {
-  new: "bg-amber-100 text-amber-900",
-  preparing: "bg-orange-100 text-orange-900",
-  ready: "bg-emerald-100 text-emerald-900",
-  served: "bg-stone-200 text-stone-700",
-  cancelled: "bg-destructive/10 text-destructive",
+  new: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200",
+  preparing:
+    "bg-orange-100 text-orange-900 dark:bg-orange-500/15 dark:text-orange-200",
+  ready:
+    "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200",
+  served: "bg-muted text-muted-foreground",
+  cancelled:
+    "bg-destructive/10 text-destructive dark:bg-destructive/15 dark:text-red-300",
 };
 
 function statusLabel(status: OrderStatus) {
@@ -84,7 +87,7 @@ export function OrderTracker({
   const cancelled = order.status === "cancelled";
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-12">
+    <div className="min-h-screen bg-background pb-12">
       <div className="mx-auto max-w-lg px-4 pt-6">
         <header className="flex items-center gap-3">
           {order.cafe.logoUrl ? (
@@ -111,7 +114,7 @@ export function OrderTracker({
           </div>
         </header>
 
-        <div className="mt-6 rounded-2xl border bg-white p-5">
+        <div className="mt-6 rounded-2xl border bg-card p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
@@ -144,8 +147,8 @@ export function OrderTracker({
                           className={cn(
                             "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors",
                             complete || current
-                              ? "border-primary bg-primary text-white"
-                              : "border-stone-200 bg-white text-stone-400",
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-card text-muted-foreground",
                           )}
                         >
                           {complete ? (
@@ -160,7 +163,7 @@ export function OrderTracker({
                               "h-0.5 flex-1",
                               index < currentIndex
                                 ? "bg-primary"
-                                : "bg-stone-200",
+                                : "bg-border",
                             )}
                           />
                         )}
@@ -196,7 +199,7 @@ export function OrderTracker({
           )}
         </div>
 
-        <section className="mt-4 rounded-xl border bg-white p-4">
+        <section className="mt-4 rounded-xl border bg-card p-4">
           <div className="flex items-center gap-2">
             <ReceiptText className="h-4 w-4 text-muted-foreground" />
             <h2 className="text-sm font-semibold">{strings.cart.title}</h2>
@@ -208,7 +211,7 @@ export function OrderTracker({
                 className="flex items-start justify-between gap-3 py-3"
               >
                 <div className="flex min-w-0 items-start gap-2">
-                  <span className="mt-0.5 flex h-5 min-w-5 items-center justify-center rounded bg-stone-100 px-1 text-[10px] font-bold text-stone-600">
+                  <span className="mt-0.5 flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-[10px] font-bold text-muted-foreground">
                     {item.quantity}×
                   </span>
                   <p className="text-sm leading-snug">{item.name}</p>
@@ -240,11 +243,13 @@ export function OrderTracker({
         </section>
 
         {order.customerNote && (
-          <section className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs font-semibold text-amber-900">
+          <section className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
+            <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
               {strings.tracking.note}
             </p>
-            <p className="mt-1 text-sm text-amber-950">{order.customerNote}</p>
+            <p className="mt-1 text-sm text-amber-950 dark:text-amber-100">
+              {order.customerNote}
+            </p>
           </section>
         )}
 

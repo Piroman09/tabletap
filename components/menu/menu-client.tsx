@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { QuantityStepper } from "@/components/menu/quantity-stepper";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { VegMark } from "@/components/menu/veg-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,7 @@ function ItemRow({
         !item.is_available && "opacity-55 grayscale-[0.25]",
       )}
     >
-      <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-stone-50">
+      <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted">
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -50,7 +51,7 @@ function ItemRow({
             className="h-[76px] w-[76px] object-cover"
           />
         ) : (
-          <UtensilsCrossed className="h-6 w-6 text-stone-300" />
+          <UtensilsCrossed className="h-6 w-6 text-muted-foreground/50" />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -189,7 +190,7 @@ export function MenuClient({
   }
 
   return (
-    <div className="min-h-screen bg-white pb-28">
+    <div className="min-h-screen bg-background pb-28">
       <header className="mx-auto max-w-2xl px-4 pb-4 pt-5">
         <div className="flex items-center gap-3">
           {data.cafe.logo_url ? (
@@ -213,18 +214,19 @@ export function MenuClient({
               {data.cafe.name}
             </h1>
           </div>
+          <ThemeToggle className="ml-auto" />
         </div>
       </header>
 
       {pausedMessage && (
         <div className="mx-auto max-w-2xl px-4 pb-2">
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             {pausedMessage}
           </p>
         </div>
       )}
 
-      <div className="sticky top-0 z-30 border-y bg-white/95 backdrop-blur">
+      <div className="sticky top-0 z-30 border-y bg-background/95 backdrop-blur">
         <div className="mx-auto max-w-2xl px-4 py-2.5">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -233,7 +235,7 @@ export function MenuClient({
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={strings.menu.searchPlaceholder}
-                className="h-11 bg-stone-50 pl-9 pr-9"
+                className="h-11 bg-muted/50 pl-9 pr-9"
                 aria-label={strings.menu.searchPlaceholder}
               />
               {search && (
@@ -255,7 +257,7 @@ export function MenuClient({
                 "flex h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
                 vegOnly
                   ? "border-primary bg-primary/10 text-primary"
-                  : "bg-white text-muted-foreground",
+                  : "bg-card text-muted-foreground",
               )}
             >
               <VegMark isVeg size={13} />
@@ -270,8 +272,8 @@ export function MenuClient({
               className={cn(
                 "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 activeCategory === "all"
-                  ? "bg-primary text-white"
-                  : "bg-stone-100 text-stone-600",
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground",
               )}
             >
               {strings.menu.all}
@@ -284,8 +286,8 @@ export function MenuClient({
                 className={cn(
                   "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                   activeCategory === category.id
-                    ? "bg-primary text-white"
-                    : "bg-stone-100 text-stone-600",
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
                 )}
               >
                 {category.name}
@@ -298,8 +300,8 @@ export function MenuClient({
                 className={cn(
                   "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                   activeCategory === "other"
-                    ? "bg-primary text-white"
-                    : "bg-stone-100 text-stone-600",
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
                 )}
               >
                 {strings.menu.other}
@@ -314,14 +316,14 @@ export function MenuClient({
 
         {data.items.length === 0 ? (
           <div className="py-20 text-center">
-            <UtensilsCrossed className="mx-auto h-8 w-8 text-stone-300" />
+            <UtensilsCrossed className="mx-auto h-8 w-8 text-muted-foreground/50" />
             <p className="mt-3 text-sm text-muted-foreground">
               {strings.menu.emptyMenu}
             </p>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="py-20 text-center">
-            <Search className="mx-auto h-8 w-8 text-stone-300" />
+            <Search className="mx-auto h-8 w-8 text-muted-foreground/50" />
             <p className="mt-3 text-sm text-muted-foreground">
               {strings.menu.noResults}
             </p>
@@ -347,7 +349,7 @@ export function MenuClient({
                       {items.length} items
                     </span>
                   </div>
-                  <div className="mt-2 divide-y rounded-xl border bg-white px-4">
+                  <div className="mt-2 divide-y rounded-xl border bg-card px-4">
                     {items.map((item) => (
                       <ItemRow
                         key={item.id}
@@ -367,7 +369,7 @@ export function MenuClient({
                 <h2 className="font-display text-xl font-bold tracking-tight">
                   {strings.menu.other}
                 </h2>
-                <div className="mt-2 divide-y rounded-xl border bg-white px-4">
+                <div className="mt-2 divide-y rounded-xl border bg-card px-4">
                   {uncategorisedItems.map((item) => (
                     <ItemRow
                       key={item.id}
@@ -393,7 +395,7 @@ export function MenuClient({
       </main>
 
       {hydrated && itemCount > 0 && (
-        <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-3 pt-3 backdrop-blur">
+        <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-3 pt-3 backdrop-blur">
           <Button asChild size="lg" className="mx-auto flex h-12 max-w-2xl justify-between">
             <Link href={`/m/${qrToken}/cart`}>
               <span>

@@ -33,7 +33,7 @@ export default async function OrderTrackingPage({
 
   if (!order) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-6 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
         <Logo />
         <h1 className="mt-8 max-w-md font-display text-3xl font-bold tracking-tight">
           {strings.tracking.notFound}

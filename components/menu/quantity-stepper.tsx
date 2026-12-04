@@ -17,7 +17,7 @@ export function QuantityStepper({
   return (
     <div
       className={cn(
-        "flex h-11 items-center rounded-full border bg-white",
+        "flex h-11 items-center rounded-full border bg-card",
         className,
       )}
     >
