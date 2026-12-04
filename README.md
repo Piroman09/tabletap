@@ -24,6 +24,8 @@ manually.
   active/inactive status, and plan expiry.
 - **Plan expiry**: owners see a last-day renewal warning; after expiry the menu
   stays visible but new orders are paused until an admin extends the plan.
+- **Appearance**: Light, Dark, and System themes across the app, with print
+  output kept light.
 - **Security**: Row Level Security on every table, server-authoritative
   pricing, service role isolated to server-only code, random QR and public
   order tokens, zod validation, and a per-table order rate limit.
@@ -149,6 +151,15 @@ npm run lint
 npm run build
 ```
 
+### Appearance
+
+Use the appearance control in **Settings** or any quick theme toggle to choose
+Light, Dark, or System. The preference is per browser/device: it is stored in
+`localStorage` under `tabletap-theme`, does not sync across devices, and applies
+without a flash on reload. The public menu follows the customer's system
+preference by default until they toggle it from the menu header. Printed QR
+pages always render on white.
+
 ## 6. Make yourself super admin
 
 1. Add your login email to `SUPER_ADMIN_EMAILS` in `.env.local`:
@@ -209,6 +220,25 @@ build.
     in with it.
 13. Run `npm test`, `npm run lint`, and `npm run build`; all must pass before
     deploying.
+
+### Theme checks
+
+1. In Settings, switch Light, Dark, and System. Confirm each change applies
+   immediately, persists across reload, follows the OS in System mode, and
+   produces no white flash on a hard reload in Dark.
+2. Use every quick toggle (dashboard, admin, public menu, and landing) and
+   confirm it matches Settings. Check text, muted text, buttons, links, focus
+   rings, destructive alerts, plan banners, and status badges. Check dialogs,
+   dropdowns, selects, toasts, disabled, hover, and empty states at desktop and
+   ~390px mobile widths.
+3. Visit `/`, the auth pages, dashboard, orders, order history, menu, tables,
+   staff, settings, `/admin`, a public menu and cart, order tracking, and the
+   error/not-found pages in both themes. Light mode should match the previous
+   design apart from the new controls.
+4. Open `/dashboard/tables/print` in Dark and check print preview: white sheet,
+   dark QR, readable labels, and no plan banner. Scan a QR and confirm the public
+   menu opens. Place and delete a test order, then restore the demo cafe's
+   `plan_expires_at` to `null`.
 
 ## Project structure
 
