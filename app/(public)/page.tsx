@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { VegMark } from "@/components/menu/veg-mark";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { strings } from "@/lib/strings";
 import { formatCurrency } from "@/lib/format";
@@ -42,6 +43,7 @@ export default function LandingPage() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link href="/login">{strings.nav.login}</Link>
             </Button>
@@ -85,10 +87,10 @@ export default function LandingPage() {
             </div>
 
             <div className="relative mx-auto w-full max-w-[30rem] lg:max-w-none">
-              <div className="relative overflow-hidden rounded-[2rem] bg-primary px-5 pb-8 pt-9 sm:px-8">
-                <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border border-white/10" />
-                <div className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full border border-white/10" />
-                <div className="relative mx-auto w-[16.5rem] rounded-[2.25rem] border-[7px] border-stone-950 bg-white shadow-2xl">
+              <div className="relative overflow-hidden rounded-[2rem] bg-brand px-5 pb-8 pt-9 sm:px-8">
+                <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border border-brand-foreground/10" />
+                <div className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full border border-brand-foreground/10" />
+                <div className="theme-light relative mx-auto w-[16.5rem] rounded-[2.25rem] border-[7px] border-stone-950 bg-white shadow-2xl">
                   <div className="mx-auto mt-1 h-1.5 w-16 rounded-full bg-stone-950/20" />
                   <div className="px-4 pb-5 pt-4">
                     <div className="flex items-start justify-between">
@@ -152,7 +154,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="absolute -bottom-3 left-3 w-[13.5rem] rounded-xl border bg-white p-3 shadow-xl sm:left-6">
+                <div className="theme-light absolute -bottom-3 left-3 w-[13.5rem] rounded-xl border bg-card p-3 shadow-xl sm:left-6">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-muted-foreground">
                       New order
@@ -182,7 +184,7 @@ export default function LandingPage() {
 
         <section
           id="features"
-          className="border-t border-border bg-stone-50/70 py-16 sm:py-24"
+          className="border-t border-border bg-muted/40 py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
@@ -222,21 +224,21 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="how" className="bg-primary py-16 text-white sm:py-24">
+        <section id="how" className="bg-brand py-16 text-brand-foreground sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
               <div>
                 <h2 className="max-w-md font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
                   {strings.landing.howTitle}
                 </h2>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-brand-foreground/70">
                   No new hardware. No installer. If you can print a QR code and
                   open a browser, you can run TableTap.
                 </p>
                 <Button
                   asChild
                   size="lg"
-                  className="mt-8 bg-white text-primary hover:bg-white/90"
+                  className="mt-8 bg-brand-foreground text-brand hover:bg-brand-foreground/90"
                 >
                   <Link href="/signup">
                     {strings.landing.primaryCta}
@@ -248,9 +250,9 @@ export default function LandingPage() {
                 {strings.landing.steps.map((step, index) => (
                   <li
                     key={step}
-                    className="flex items-start gap-5 border-t border-white/15 py-5 first:border-t-0 first:pt-0"
+                    className="flex items-start gap-5 border-t border-brand-foreground/15 py-5 first:border-t-0 first:pt-0"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 font-display text-sm font-bold">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-foreground/25 font-display text-sm font-bold">
                       {index + 1}
                     </span>
                     <p className="pt-1.5 text-base font-medium sm:text-lg">
@@ -284,7 +286,7 @@ export default function LandingPage() {
                   .
                 </p>
               </div>
-              <div className="relative rounded-2xl border-2 border-primary/15 bg-white p-6 shadow-[0_20px_60px_-30px_rgba(26,91,63,0.35)] sm:p-8">
+              <div className="relative rounded-2xl border-2 border-primary/15 bg-card p-6 shadow-[0_20px_60px_-30px_rgba(26,91,63,0.35)] sm:p-8">
                 <div className="flex items-baseline gap-2">
                   <span className="font-display text-5xl font-bold tracking-tight sm:text-6xl">
                     {strings.landing.price}

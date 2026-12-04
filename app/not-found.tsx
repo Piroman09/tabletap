@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-6 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
       <Logo />
       <p className="mt-8 font-mono text-sm text-muted-foreground">404</p>
       <h1 className="mt-3 max-w-md font-display text-3xl font-bold tracking-tight sm:text-4xl">

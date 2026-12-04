@@ -15,7 +15,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-6 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
       <p className="font-mono text-sm text-primary">Something went wrong</p>
       <h1 className="mt-3 max-w-md font-display text-3xl font-bold tracking-tight">
         We couldn&apos;t load this page.

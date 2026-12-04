@@ -14,32 +14,32 @@ export function Logo({
       <span
         className={cn(
           "relative grid h-9 w-9 shrink-0 grid-cols-2 grid-rows-2 gap-[3px] rounded-[10px] p-[7px]",
-          inverted ? "bg-white" : "bg-primary",
+          inverted ? "bg-brand-foreground" : "bg-brand",
         )}
         aria-hidden="true"
       >
         <span
           className={cn(
             "rounded-[2px]",
-            inverted ? "bg-primary" : "bg-white",
+            inverted ? "bg-brand" : "bg-brand-foreground",
           )}
         />
         <span
           className={cn(
             "rounded-[2px] opacity-60",
-            inverted ? "bg-primary" : "bg-white",
+            inverted ? "bg-brand" : "bg-brand-foreground",
           )}
         />
         <span
           className={cn(
             "rounded-[2px] opacity-60",
-            inverted ? "bg-primary" : "bg-white",
+            inverted ? "bg-brand" : "bg-brand-foreground",
           )}
         />
         <span
           className={cn(
             "rounded-full",
-            inverted ? "bg-primary" : "bg-white",
+            inverted ? "bg-brand" : "bg-brand-foreground",
           )}
         />
       </span>
@@ -47,7 +47,7 @@ export function Logo({
         <span
           className={cn(
             "font-display text-[1.35rem] font-bold leading-none tracking-[-0.03em]",
-            inverted ? "text-white" : "text-foreground",
+            inverted ? "text-brand-foreground" : "text-foreground",
           )}
         >
           TableTap

@@ -107,7 +107,7 @@ export function ResetPasswordForm({ linkError = false }: { linkError?: boolean }
         <div className="mt-7 space-y-4">
           <p
             role={linkError ? "alert" : undefined}
-            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
           >
             {linkError
               ? strings.auth.invalidReset
