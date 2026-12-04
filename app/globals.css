@@ -28,6 +28,7 @@
     --ring: 155 55% 23%;
     --order-flash: 25 95% 53%;
     --radius: 0.75rem;
+    color-scheme: light;
   }
 
   .dark {

@@ -90,7 +90,7 @@ export default function LandingPage() {
               <div className="relative overflow-hidden rounded-[2rem] bg-brand px-5 pb-8 pt-9 sm:px-8">
                 <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border border-brand-foreground/10" />
                 <div className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full border border-brand-foreground/10" />
-                <div className="theme-light relative mx-auto w-[16.5rem] rounded-[2.25rem] border-[7px] border-stone-950 bg-white shadow-2xl">
+                <div className="theme-light relative mx-auto w-[16.5rem] rounded-[2.25rem] border-[7px] border-stone-950 bg-white text-foreground shadow-2xl">
                   <div className="mx-auto mt-1 h-1.5 w-16 rounded-full bg-stone-950/20" />
                   <div className="px-4 pb-5 pt-4">
                     <div className="flex items-start justify-between">
@@ -154,7 +154,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="theme-light absolute -bottom-3 left-3 w-[13.5rem] rounded-xl border bg-card p-3 shadow-xl sm:left-6">
+                <div className="theme-light absolute -bottom-3 left-3 w-[13.5rem] rounded-xl border bg-card p-3 text-foreground shadow-xl sm:left-6">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-muted-foreground">
                       New order

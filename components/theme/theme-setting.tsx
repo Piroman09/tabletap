@@ -40,7 +40,7 @@ export function ThemeSetting({ className }: { className?: string }) {
             onClick={() => setTheme(option.value)}
             aria-pressed={active}
             className={cn(
-              "flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+              "flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
               active
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
