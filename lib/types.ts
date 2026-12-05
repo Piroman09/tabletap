@@ -168,6 +168,118 @@ export interface PublicMenuData {
   planExpired: boolean;
 }
 
+export type ServiceRequestType = "waiter" | "bill";
+export type ServiceRequestStatus = "open" | "acknowledged" | "resolved";
+
+export interface TableSession {
+  id: string;
+  cafe_id: string;
+  table_id: string;
+  opened_at: string;
+  last_activity_at: string;
+  closed_at: string | null;
+  closed_by: string | null;
+  created_at: string;
+}
+
+export interface ServiceRequest {
+  id: string;
+  cafe_id: string;
+  table_id: string;
+  session_id: string | null;
+  type: ServiceRequestType;
+  status: ServiceRequestStatus;
+  created_at: string;
+  acknowledged_at: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+}
+
+export interface SessionSummaryOrder {
+  status: OrderStatus;
+  subtotal: number | string;
+  tax_amount: number | string;
+  total: number | string;
+  order_items: Array<{ quantity: number }>;
+}
+
+export interface SessionSummary {
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  itemCount: number;
+  orderCount: number;
+}
+
+export interface SessionBillItem {
+  id: string;
+  name: string;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface SessionBillOrder {
+  id: string;
+  orderNumber: number;
+  status: OrderStatus;
+  customerName: string | null;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  createdAt: string;
+  items: SessionBillItem[];
+}
+
+export interface SessionBill {
+  id: string;
+  openedAt: string;
+  lastActivityAt: string;
+  orders: SessionBillOrder[];
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  itemCount: number;
+  orderCount: number;
+}
+
+export interface ServiceRequestSummary {
+  id: string;
+  type: ServiceRequestType;
+  status: ServiceRequestStatus;
+  createdAt: string;
+  acknowledgedAt: string | null;
+}
+
+export interface PublicTableState {
+  cafe: {
+    name: string;
+    logoUrl: string | null;
+    currency: string;
+  };
+  table: {
+    label: string;
+  };
+  session: SessionBill | null;
+  recentlyClosedAt: string | null;
+  blocked: boolean;
+  requests: ServiceRequestSummary[];
+}
+
+export type ServiceRequestTableJoin =
+  | { label: string }
+  | { label: string }[]
+  | null
+  | undefined;
+
+export type ServiceRequestWithTable = ServiceRequest & {
+  cafe_tables?: ServiceRequestTableJoin;
+};
+
+export type TableSessionWithDetails = TableSession & {
+  cafe_tables?: ServiceRequestTableJoin;
+  orders: OrderWithDetails[];
+};
+
 export function tableLabel(join: OrderTableJoin): string | null {
   if (!join) return null;
   if (Array.isArray(join)) return join[0]?.label ?? null;
