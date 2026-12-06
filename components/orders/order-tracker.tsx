@@ -267,6 +267,14 @@ export function OrderTracker({
               </Link>
             </Button>
           )}
+          {order.tableBillUrl && (
+            <Button asChild size="lg" variant="outline">
+              <Link href={order.tableBillUrl}>
+                <ReceiptText className="h-4 w-4" />
+                {strings.tracking.tableBill}
+              </Link>
+            </Button>
+          )}
           <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
             {strings.tracking.refreshing}

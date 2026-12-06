@@ -136,6 +136,7 @@ export interface PublicOrder {
     lineTotal: number;
   }>;
   menuUrl: string | null;
+  tableBillUrl: string | null;
 }
 
 export interface SessionContext {

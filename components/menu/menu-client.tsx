@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { QuantityStepper } from "@/components/menu/quantity-stepper";
+import { TableService } from "@/components/table/table-service";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { VegMark } from "@/components/menu/veg-mark";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import { formatCurrency, roundMoney } from "@/lib/format";
 import { orderingBlockReason } from "@/lib/plan";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
-import type { MenuItem, PublicMenuData } from "@/lib/types";
+import type { MenuItem, PublicMenuData, PublicTableState } from "@/lib/types";
 
 function ItemRow({
   item,
@@ -98,9 +99,11 @@ function ItemRow({
 export function MenuClient({
   data,
   qrToken,
+  tableState,
 }: {
   data: PublicMenuData;
   qrToken: string;
+  tableState: PublicTableState | null;
 }) {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [hydrated, setHydrated] = useState(false);
@@ -217,6 +220,12 @@ export function MenuClient({
           <ThemeToggle className="ml-auto" />
         </div>
       </header>
+
+      <TableService
+        qrToken={qrToken}
+        initialState={tableState}
+        currency={data.cafe.currency}
+      />
 
       {pausedMessage && (
         <div className="mx-auto max-w-2xl px-4 pb-2">

@@ -65,6 +65,42 @@ export async function getPublicOrderByToken(
   const cafe = first(row.cafes);
   if (!cafe) return null;
 
+  let tableBillUrl: string | null = null;
+
+  try {
+    // Keep this lookup separate from the main order query so tracking still
+    // works before the table-session migration is applied.
+    const { data: sessionLink, error: sessionLinkError } = await admin
+      .from("orders")
+      .select("session_id")
+      .eq("id", row.id)
+      .maybeSingle();
+
+    const sessionId =
+      !sessionLinkError && sessionLink
+        ? (sessionLink as { session_id: string | null }).session_id
+        : null;
+
+    if (sessionId) {
+      const { data: session, error: sessionError } = await admin
+        .from("table_sessions")
+        .select("id, closed_at")
+        .eq("id", sessionId)
+        .maybeSingle();
+
+      const openSession =
+        !sessionError && session && !session.closed_at
+          ? (session as { id: string; closed_at: string | null })
+          : null;
+
+      if (openSession && table?.qr_token && table.is_active) {
+        tableBillUrl = `${APP_URL}/m/${table.qr_token}/bill`;
+      }
+    }
+  } catch (error) {
+    console.error("table bill lookup failed", error);
+  }
+
   const items = [...(row.order_items ?? [])].sort((a, b) =>
     a.created_at.localeCompare(b.created_at),
   );
@@ -97,5 +133,6 @@ export async function getPublicOrderByToken(
       table?.qr_token && table.is_active
         ? `${APP_URL}/m/${table.qr_token}`
         : null,
+    tableBillUrl,
   };
 }

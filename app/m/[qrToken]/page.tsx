@@ -6,6 +6,8 @@ import {
 } from "@/components/menu/invalid-qr";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { getPublicMenu } from "@/lib/menu";
+import { getPublicTableState } from "@/lib/table-session-server";
+import type { PublicTableState } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -32,5 +34,18 @@ export default async function PublicMenuPage({
 
   if (!data) return <InvalidQr />;
 
-  return <MenuClient data={data} qrToken={params.qrToken} />;
+  let tableState: PublicTableState | null = null;
+  try {
+    tableState = await getPublicTableState(params.qrToken);
+  } catch (error) {
+    console.error("table state load failed", error);
+  }
+
+  return (
+    <MenuClient
+      data={data}
+      qrToken={params.qrToken}
+      tableState={tableState}
+    />
+  );
 }
