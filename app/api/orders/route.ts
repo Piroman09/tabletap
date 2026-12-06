@@ -185,6 +185,13 @@ export async function POST(request: Request) {
         );
       }
 
+      if (rpcError.message.toLowerCase().includes("table_needs_attention")) {
+        return NextResponse.json(
+          { error: strings.menu.tableNeedsAttention },
+          { status: 409 },
+        );
+      }
+
       console.error("create_order failed", rpcError);
       return NextResponse.json(
         { error: "Could not place the order. Please try again." },

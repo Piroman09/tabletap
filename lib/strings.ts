@@ -141,6 +141,8 @@ export const strings = {
       "The code may be old or the table may have been removed. Please ask the staff for help.",
     emptyMenu: "No items yet — the cafe is still setting up its menu.",
     noResults: "No items match your search.",
+    tableNeedsAttention:
+      "This table needs staff attention before a new order can be placed. Please ask the counter.",
     other: "More",
     poweredBy: "Powered by",
   },
