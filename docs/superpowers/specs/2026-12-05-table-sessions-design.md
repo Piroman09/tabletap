@@ -211,7 +211,8 @@ blocked until staff clear it.
 
 The order tracking page gains a "View table bill" link when the order belongs to
 an open session. `getPublicOrderByToken` loads the order normally, then queries
-`table_sessions(id, closed_at)` separately and optionally. It returns
+`orders.session_id` and `table_sessions(id, closed_at)` separately and
+optionally. It returns
 `tableBillUrl` only when the session exists and is still open; if the session
 query fails or the migration is missing, tracking still works with a null
 `tableBillUrl`.

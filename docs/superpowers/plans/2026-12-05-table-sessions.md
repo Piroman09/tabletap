@@ -1123,9 +1123,8 @@ Place it below the header and above the paused/ordering message. The strip must:
 
 In `lib/orders.ts`:
 
-- Add `session_id` to the existing order select and `PublicOrderRow` type.
-- Keep the existing order/table/cafe query working without `table_sessions`. Do not add the session join to the main order query, because a missing migration must not break order tracking.
-- After the order is loaded, if `order.session_id` is present, query `table_sessions` separately for `id, closed_at`; wrap it in `try/catch`. If the table is missing or the query errors, set `tableBillUrl = null`.
+- Keep the existing order/table/cafe query unchanged. After the order is loaded, query `orders.session_id` separately; wrap it in `try/catch`, because a missing migration must not break order tracking.
+- If the session id is present, query `table_sessions` separately for `id, closed_at`; wrap it in `try/catch`. If the table is missing or either query errors, set `tableBillUrl = null`.
 - Add `tableBillUrl` to `PublicOrder` in `lib/types.ts`.
 - Return `tableBillUrl` only when the session exists, `closed_at` is null, and the table QR token is active: `${APP_URL}/m/${table.qr_token}/bill`.
 
