@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   QrCode,
+  ReceiptText,
   Settings,
   ShieldCheck,
   Users,
@@ -40,6 +41,7 @@ import type { MemberRole } from "@/lib/types";
 const ownerNav = [
   { href: "/dashboard", label: strings.nav.dashboard, icon: LayoutDashboard },
   { href: "/dashboard/orders", label: strings.nav.orders, icon: ClipboardList },
+  { href: "/dashboard/bills", label: strings.nav.bills, icon: ReceiptText },
   {
     href: "/dashboard/orders/history",
     label: strings.nav.history,
@@ -53,6 +55,7 @@ const ownerNav = [
 
 const staffNav = [
   { href: "/dashboard/orders", label: strings.nav.orders, icon: ClipboardList },
+  { href: "/dashboard/bills", label: strings.nav.bills, icon: ReceiptText },
 ];
 
 function isActive(pathname: string, href: string) {
