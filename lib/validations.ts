@@ -98,6 +98,10 @@ export const createOrderSchema = z.object({
   customerNote: z.string().trim().max(200).optional(),
 });
 
+export const serviceRequestSchema = z.object({
+  type: z.enum(["waiter", "bill"]),
+});
+
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;

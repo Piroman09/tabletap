@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_noStore as noStore } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { strings } from "@/lib/strings";
 import {
   isSessionBlocked,
   isSessionStale,
@@ -10,6 +11,7 @@ import {
 import type {
   OrderStatus,
   PublicTableState,
+  ServiceRequest,
   ServiceRequestSummary,
   ServiceRequestStatus,
   ServiceRequestType,
@@ -341,5 +343,97 @@ export async function getPublicTableState(
     recentlyClosedAt: await loadRecentlyClosedAt(table.id),
     blocked: false,
     requests: await loadActiveRequests(table.id),
+  };
+}
+
+export type CreateServiceRequestResult =
+  | { ok: true; request: ServiceRequestSummary; alreadyOpen: boolean }
+  | { ok: false; status: number; error: string };
+
+function toServiceRequestSummary(
+  request: ServiceRequest,
+): ServiceRequestSummary {
+  return {
+    id: request.id,
+    type: request.type,
+    status: request.status,
+    createdAt: request.created_at,
+    acknowledgedAt: request.acknowledged_at,
+  };
+}
+
+export async function createPublicServiceRequest(
+  qrToken: string,
+  type: ServiceRequestType,
+): Promise<CreateServiceRequestResult> {
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("create_service_request", {
+    p_qr_token: qrToken,
+    p_type: type,
+  });
+
+  if (error) {
+    const message = error.message.toLowerCase();
+
+    if (message.includes("no_open_bill")) {
+      return { ok: false, status: 409, error: strings.service.noOpenBill };
+    }
+
+    if (message.includes("cooldown")) {
+      return { ok: false, status: 429, error: strings.service.cooldown };
+    }
+
+    if (message.includes("too_many")) {
+      return { ok: false, status: 429, error: strings.service.tooMany };
+    }
+
+    if (
+      message.includes("table_not_found") ||
+      message.includes("cafe_inactive")
+    ) {
+      return {
+        ok: false,
+        status: 404,
+        error: "This QR code isn't valid. Please ask the staff for help.",
+      };
+    }
+
+    if (message.includes("invalid_type")) {
+      return { ok: false, status: 400, error: "Invalid request type" };
+    }
+
+    console.error("create_service_request failed", error);
+    return {
+      ok: false,
+      status: 500,
+      error: strings.common.somethingWrong,
+    };
+  }
+
+  const payload = data as
+    | {
+        error?: string;
+        request?: ServiceRequest;
+        already_open?: boolean;
+      }
+    | null;
+
+  if (payload?.error === "NO_OPEN_BILL") {
+    return { ok: false, status: 409, error: strings.service.noOpenBill };
+  }
+
+  if (!payload?.request) {
+    console.error("create_service_request returned no request", data);
+    return {
+      ok: false,
+      status: 500,
+      error: strings.common.somethingWrong,
+    };
+  }
+
+  return {
+    ok: true,
+    request: toServiceRequestSummary(payload.request),
+    alreadyOpen: Boolean(payload.already_open),
   };
 }

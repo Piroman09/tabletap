@@ -146,6 +146,12 @@ export const strings = {
     other: "More",
     poweredBy: "Powered by",
   },
+  service: {
+    noOpenBill:
+      "There is no open bill at this table. Please ask the staff for help.",
+    cooldown: "Please wait a moment before requesting again.",
+    tooMany: "Too many requests from this table. Please ask the staff directly.",
+  },
   cart: {
     title: "Your order",
     empty: "Your cart is empty.",
