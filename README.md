@@ -15,8 +15,18 @@ manually.
 - **Order tracking** at `/order/[publicToken]`: live status, itemised bill, and
   an "Order more" link.
 - **Live kitchen screen** at `/dashboard/orders`: Realtime updates, sound and
-  card highlighting for new orders, New → Preparing → Ready → Served flow, and
-  15-minute aging warnings.
+  card highlighting for new orders, New → Preparing → Ready → Served flow,
+  15-minute aging warnings, and a live waiter/bill request panel.
+- **Shared table sessions**: every guest ordering at a table joins one open
+  session. The table bill combines all orders, stays readable on each device,
+  and is closed by staff once paid. A 6-hour stale fallback prevents abandoned
+  sessions from blocking a table forever.
+- **Waiter calls and bill requests** from the public menu, with a 60-second
+  cooldown and per-table rate limits. Staff acknowledge or resolve requests from
+  the kitchen screen; bill requests link straight to the table's bill.
+- **Staff bills** at `/dashboard/bills`: all open tables, combined items and
+  totals, active requests, and a close flow that refuses while an order is
+  still new, preparing, or ready.
 - **Owner dashboard**: today's stats, order history and filters, menu and
   category management with image uploads, tables and downloadable/printable QR
   codes, staff invites, and cafe settings.
@@ -55,31 +65,39 @@ manually.
 3. Keep the service role key on the server only. Never put it in a
    `NEXT_PUBLIC_*` variable or import `lib/supabase/admin.ts` from client code.
 
-## 2. Run the database migration
+## 2. Run the database migrations
 
-Run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) in
-the Supabase **SQL Editor**, or use the Supabase CLI:
+Run the files in order in the Supabase **SQL Editor**:
+
+1. [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql)
+2. [`supabase/migrations/002_table_sessions.sql`](supabase/migrations/002_table_sessions.sql)
+
+Or use the Supabase CLI:
 
 ```bash
 supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
-The migration creates:
+The migrations create:
 
 - All application tables and indexes
 - RLS policies and cafe-scoped helper functions
-- The atomic `create_order` function and daily order numbering
-- The Realtime publication entry for `orders`
+- The atomic `create_order` function, daily order numbering, and shared table
+  session attachment
+- Table sessions, combined bills, and the waiter/bill request RPCs
+- The Realtime publication entries for `orders`, `table_sessions`, and
+  `service_requests`, plus the replica identity and Realtime role grants needed
+  for filtered and RLS-protected events
 - The public `menu-images` storage bucket with a 2 MB limit and
   `image/jpeg`, `image/png`, and `image/webp` restrictions
 - Storage policies that only allow owners to write inside `<cafe_id>/`
 
 If you apply the SQL manually, verify in the Supabase dashboard:
 
-- **Database → Replication**: `supabase_realtime` includes `public.orders`.
-  The migration attempts this, but the toggle must be on for live kitchen
-  updates.
+- **Database → Replication**: `supabase_realtime` includes `public.orders`,
+  `public.table_sessions`, and `public.service_requests`. The migration attempts
+  this, but the toggle must be on for live kitchen, request, and bills updates.
 - **Storage**: the `menu-images` bucket is public. If you create it by hand,
   set the same 2 MB/file and MIME-type limits.
 - **Authentication → Providers**: Email is enabled. Add
@@ -190,9 +208,9 @@ print QR codes. Changing it later invalidates previously printed codes.
 
 ## 8. Manual end-to-end checklist
 
-Run this after connecting a real Supabase project. It has not been executed in
-this workspace because no Supabase credentials were available during the
-build.
+Run this after connecting a real Supabase project. The shared-session and
+service-request slice has been exercised against the linked demo project; the
+rest of this checklist is the full regression pass.
 
 1. Sign up as a new owner; add 2 categories, 5 items, and 3 tables.
 2. Open a table QR link on a phone; add items and place an order with a note.
@@ -221,6 +239,29 @@ build.
 13. Run `npm test`, `npm run lint`, and `npm run build`; all must pass before
     deploying.
 
+### Table session and service request checks
+
+1. Open the same table QR link in two browser profiles. Place one order from
+   each profile. Both guests should see the same combined bill total, and
+   neither should see the other guest's private order note.
+2. Request a waiter from one menu. The request should appear on
+   `/dashboard/orders` without a reload, with a toast. Acknowledge it and confirm
+   the guest sees **Staff on the way**. Resolve it and confirm the guest can
+   request again after the cooldown.
+3. Request the bill. Confirm the kitchen panel shows the bill request and that
+   **Open bill** goes to `/dashboard/bills`.
+4. On the bills screen, try to close a table with a new, preparing, or ready
+   order. Closing must be refused with an active-order message. Serve or cancel
+   all orders, then close the table and confirm the guest bill is replaced by
+   the recently-closed state and a new order starts a fresh session.
+5. Force `last_activity_at` more than 6 hours back while an order is still
+   active. Confirm the table is blocked, a new order returns 409, and a waiter
+   call is stored against the table without reviving the session. Serve the
+   order and confirm the next state read closes the stale session and a new
+   order opens a fresh one.
+6. Check the public menu, bill, `/dashboard/orders`, and `/dashboard/bills` at
+   390 px. There should be no horizontal overflow.
+
 ### Theme checks
 
 1. In Settings, switch Light, Dark, and System. Confirm each change applies
@@ -231,10 +272,10 @@ build.
    rings, destructive alerts, plan banners, and status badges. Check dialogs,
    dropdowns, selects, toasts, disabled, hover, and empty states at desktop and
    ~390px mobile widths.
-3. Visit `/`, the auth pages, dashboard, orders, order history, menu, tables,
-   staff, settings, `/admin`, a public menu and cart, order tracking, and the
-   error/not-found pages in both themes. Light mode should match the previous
-   design apart from the new controls.
+3. Visit `/`, the auth pages, dashboard, orders, bills, order history, menu,
+   tables, staff, settings, `/admin`, a public menu and cart, the public bill,
+   order tracking, and the error/not-found pages in both themes. Light mode
+   should match the previous design apart from the new controls.
 4. Open `/dashboard/tables/print` in Dark and check print preview: white sheet,
    dark QR, readable labels, and no plan banner. Scan a QR and confirm the public
    menu opens. Place and delete a test order, then restore the demo cafe's
@@ -254,11 +295,13 @@ supabase/seed.sql       Development demo data
 
 - All prices and totals are recalculated on the server from `menu_items` and
   `cafes.tax_percent`. Client prices are display-only.
-- `POST /api/orders` is the only public write path. It uses the service role
-  after validating a table QR token, cafe active status, item availability,
-  quantities, and a limit of 5 orders per table per minute.
+- `POST /api/orders` and `POST /api/tables/[qrToken]/requests` are the public
+  write paths. They use the service role after validating a table QR token and
+  cafe status; orders enforce item availability, quantities, a limit of 5 per
+  table per minute, and session/blocked-table rules. Requests enforce the
+  60-second cooldown and 10-per-10-minute per-table limit.
 - Public menu and order lookups use unguessable tokens and return only the
-  requested cafe/order.
+  requested cafe/order. Public table state omits customer notes.
 - RLS denies anonymous table access. Anon grants are revoked in the migration.
 - Staff can update only order status fields. Owners manage their own cafe.
 - Uploads are restricted by size, MIME type, and the `<cafe_id>/` storage
@@ -266,10 +309,8 @@ supabase/seed.sql       Development demo data
 
 ## Known limitations
 
-- **Live verification was not possible here.** This workspace has no Supabase
-  project or credentials. Compilation, linting, and code review were used as
-  the verification gate; database, Auth, Realtime, Storage, seed execution,
-  mobile testing, and Vercel deployment still need the manual checklist above.
+- Production deployment and Vercel environment variables are not verified in
+  this workspace. Re-run the manual checklist after deploying.
 - Past orders keep their old table label only as long as the table exists.
   Deleting a table sets the order's `table_id` to `null` (`ON DELETE SET NULL`),
   so historical orders no longer show that table name. The delete confirmation
