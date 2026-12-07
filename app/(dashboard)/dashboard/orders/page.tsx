@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { KitchenBoard } from "@/components/dashboard/orders/kitchen-board";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { OrderWithDetails } from "@/lib/types";
+import type { OrderWithDetails, ServiceRequestWithTable } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +24,31 @@ export default async function OrdersPage() {
     console.error("Could not load active orders", error);
   }
 
+  let initialRequests: ServiceRequestWithTable[] = [];
+  try {
+    const requestResult = await supabase
+      .from("service_requests")
+      .select("*, cafe_tables(label)")
+      .eq("cafe_id", cafe.id)
+      .in("status", ["open", "acknowledged"])
+      .order("created_at", { ascending: true });
+
+    if (requestResult.error) {
+      console.error("Could not load service requests", requestResult.error);
+    } else {
+      initialRequests = (requestResult.data ??
+        []) as ServiceRequestWithTable[];
+    }
+  } catch (requestError) {
+    console.error("Could not load service requests", requestError);
+  }
+
   return (
     <KitchenBoard
       cafeId={cafe.id}
       currency={cafe.currency}
       initialOrders={(data ?? []) as OrderWithDetails[]}
+      initialRequests={initialRequests}
       initialNow={Date.now()}
     />
   );

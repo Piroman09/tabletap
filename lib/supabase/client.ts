@@ -13,3 +13,30 @@ export function createClient(): SupabaseClient {
   }
   return browserClient;
 }
+
+/**
+ * Realtime validates postgres_changes filters using the role on the channel
+ * join. Supabase's initial join can race the browser session load and arrive
+ * as anon, which has no column privileges. Set the token before subscribing.
+ */
+export async function ensureRealtimeAuth(
+  supabase: SupabaseClient = createClient(),
+): Promise<boolean> {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.error("Could not read session for Realtime", error);
+    return false;
+  }
+
+  const token = data.session?.access_token;
+  if (!token) return false;
+
+  try {
+    await supabase.realtime.setAuth(token);
+    return true;
+  } catch (error) {
+    console.error("Could not authenticate Realtime", error);
+    return false;
+  }
+}

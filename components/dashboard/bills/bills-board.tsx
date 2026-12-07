@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatCurrency, formatTime, timeAgo } from "@/lib/format";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, ensureRealtimeAuth } from "@/lib/supabase/client";
 import { isSessionStale, summariseSessionOrders } from "@/lib/table-session";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
@@ -173,6 +173,7 @@ export function BillsBoard({
   useEffect(() => {
     const supabase = createClient();
     let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function refresh() {
       const [sessionResult, requestResult] = await Promise.all([
@@ -204,48 +205,58 @@ export function BillsBoard({
       setRequests((requestResult.data ?? []) as ServiceRequestWithTable[]);
     }
 
-    const channel = supabase
-      .channel(`bills:${cafeId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "table_sessions",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        () => void refresh(),
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "orders",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        () => void refresh(),
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "service_requests",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        () => void refresh(),
-      )
-      .subscribe((status) => {
+    // INSERTs are cafe-filtered. UPDATEs are subscribed unfiltered and
+    // discarded here for other cafes. DELETE is omitted: normal service never
+    // deletes these rows, and the poll covers out-of-band deletion.
+    function onChange(payload: { new: Record<string, unknown> }) {
+      const row = payload.new as { cafe_id?: string };
+      if (row.cafe_id !== cafeId) return;
+      void refresh();
+    }
+
+    async function startRealtime() {
+      const ready = await ensureRealtimeAuth(supabase);
+      if (!active || !ready) return;
+
+      let next = supabase.channel(`bills:${cafeId}`);
+      for (const table of [
+        "table_sessions",
+        "orders",
+        "service_requests",
+      ] as const) {
+        next = next.on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table,
+            filter: `cafe_id=eq.${cafeId}`,
+          },
+          onChange,
+        );
+        next = next.on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table,
+          },
+          onChange,
+        );
+      }
+
+      channel = next.subscribe((status) => {
         if (active && status === "SUBSCRIBED") void refresh();
       });
+    }
 
     const poll = window.setInterval(refresh, 30_000);
+    void startRealtime();
 
     return () => {
       active = false;
       window.clearInterval(poll);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [cafeId]);
 

@@ -59,6 +59,13 @@ create index if not exists service_requests_cafe_active_idx
 create index if not exists service_requests_table_created_idx
   on public.service_requests (table_id, created_at desc);
 
+-- Realtime UPDATE/DELETE authorization needs cafe_id in the old row. The
+-- default replica identity only includes the primary key, so RLS checks and
+-- filtered subscriptions cannot evaluate the cafe column.
+alter table public.table_sessions replica identity full;
+alter table public.service_requests replica identity full;
+alter table public.orders replica identity full;
+
 -- ---------------------------------------------------------------------------
 -- Session close trigger
 -- ---------------------------------------------------------------------------
@@ -639,6 +646,11 @@ revoke all on public.table_sessions, public.service_requests from anon;
 revoke all on public.table_sessions, public.service_requests from authenticated;
 grant select on public.table_sessions, public.service_requests to authenticated;
 grant all on public.table_sessions, public.service_requests to service_role;
+
+-- Realtime's internal role needs SELECT to read change rows from the
+-- replication stream for postgres_changes.
+grant select on public.orders, public.table_sessions, public.service_requests
+  to supabase_realtime_admin;
 
 -- ---------------------------------------------------------------------------
 -- Realtime

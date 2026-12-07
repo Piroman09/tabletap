@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipboardCheck, Loader2, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { OrderCard, type BoardStatus } from "@/components/dashboard/orders/order-card";
+import { ServiceRequestsPanel } from "@/components/dashboard/orders/service-requests";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,10 +16,14 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { minutesSince } from "@/lib/format";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, ensureRealtimeAuth } from "@/lib/supabase/client";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
-import type { OrderStatus, OrderWithDetails } from "@/lib/types";
+import type {
+  OrderStatus,
+  OrderWithDetails,
+  ServiceRequestWithTable,
+} from "@/lib/types";
 
 const activeStatuses: OrderStatus[] = ["new", "preparing", "ready"];
 
@@ -48,11 +53,13 @@ export function KitchenBoard({
   cafeId,
   currency,
   initialOrders,
+  initialRequests,
   initialNow,
 }: {
   cafeId: string;
   currency: string;
   initialOrders: OrderWithDetails[];
+  initialRequests: ServiceRequestWithTable[];
   initialNow: number;
 }) {
   const [orders, setOrders] = useState<OrderWithDetails[]>(() =>
@@ -97,6 +104,7 @@ export function KitchenBoard({
   useEffect(() => {
     const supabase = createClient();
     let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function hydrateOrder(orderId: string) {
       const { data, error } = await supabase
@@ -141,91 +149,85 @@ export function KitchenBoard({
       setOrders(sortOrders(data as OrderWithDetails[]));
     }
 
-    const channel = supabase
-      .channel(`kitchen:${cafeId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "orders",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        (payload) => {
-          const row = payload.new as {
-            id?: string;
-            order_number?: number;
-            status?: OrderStatus;
-          };
+    async function startRealtime() {
+      const ready = await ensureRealtimeAuth(supabase);
+      if (!active || !ready) return;
 
-          if (!row.id || row.status !== "new") return;
+      channel = supabase
+        .channel(`kitchen:${cafeId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "orders",
+            filter: `cafe_id=eq.${cafeId}`,
+          },
+          (payload) => {
+            const row = payload.new as {
+              id?: string;
+              order_number?: number;
+              status?: OrderStatus;
+            };
 
-          if (soundEnabledRef.current) playSound();
-          toast.success(
-            `${strings.kitchen.newOrder} #${row.order_number ?? ""}`.trim(),
-          );
-          void hydrateOrder(row.id);
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        (payload) => {
-          const row = payload.new as {
-            id?: string;
-            status?: OrderStatus;
-          };
+            if (!row.id || row.status !== "new") return;
 
-          if (!row.id || !row.status) return;
+            if (soundEnabledRef.current) playSound();
+            toast.success(
+              `${strings.kitchen.newOrder} #${row.order_number ?? ""}`.trim(),
+            );
+            void hydrateOrder(row.id);
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "orders",
+          },
+          (payload) => {
+            const row = payload.new as {
+              id?: string;
+              cafe_id?: string;
+              status?: OrderStatus;
+            };
 
-          if (!activeStatuses.includes(row.status)) {
-            setOrders((prev) => prev.filter((order) => order.id !== row.id));
-            return;
-          }
+            if (!row.id || row.cafe_id !== cafeId || !row.status) return;
 
-          setOrders((prev) =>
-            prev.map((order) =>
-              order.id === row.id ? { ...order, status: row.status! } : order,
-            ),
-          );
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "DELETE",
-          schema: "public",
-          table: "orders",
-          filter: `cafe_id=eq.${cafeId}`,
-        },
-        (payload) => {
-          const row = payload.old as { id?: string };
-          if (!row.id) return;
-          setOrders((prev) => prev.filter((order) => order.id !== row.id));
-        },
-      )
-      .subscribe((status) => {
-        if (!active) return;
-        const next = status === "SUBSCRIBED" ? "live" : "reconnecting";
-        setConnection(next);
-        if (next === "live") void refreshOrders();
-      });
+            if (!activeStatuses.includes(row.status)) {
+              setOrders((prev) => prev.filter((order) => order.id !== row.id));
+              return;
+            }
+
+            setOrders((prev) =>
+              prev.map((order) =>
+                order.id === row.id ? { ...order, status: row.status! } : order,
+              ),
+            );
+          },
+        )
+        // DELETE is omitted: orders are not deleted in normal service, and
+        // the poll below reconciles any out-of-band deletion.
+        .subscribe((status) => {
+          if (!active) return;
+          const next = status === "SUBSCRIBED" ? "live" : "reconnecting";
+          setConnection(next);
+          if (next === "live") void refreshOrders();
+        });
+    }
 
     // Reconcile periodically even while Realtime reports live, so a missed
     // event cannot leave a stale board. Realtime remains the fast path.
     const poll = setInterval(refreshOrders, 60_000);
+    void startRealtime();
 
     return () => {
       active = false;
       clearInterval(poll);
       highlightTimers.current.forEach(clearTimeout);
       highlightTimers.current = [];
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [cafeId, playSound]);
 
@@ -380,6 +382,11 @@ export function KitchenBoard({
           </Button>
         </div>
       </div>
+
+      <ServiceRequestsPanel
+        cafeId={cafeId}
+        initialRequests={initialRequests}
+      />
 
       <div className="mt-6 lg:hidden">
         <Tabs
