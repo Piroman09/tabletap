@@ -205,9 +205,9 @@ export function BillsBoard({
       setRequests((requestResult.data ?? []) as ServiceRequestWithTable[]);
     }
 
-    // INSERTs are cafe-filtered. UPDATEs are subscribed unfiltered and
-    // discarded here for other cafes. DELETE is omitted: normal service never
-    // deletes these rows, and the poll covers out-of-band deletion.
+    // INSERTs and UPDATEs are cafe-filtered. Keep the cafe guard as a second
+    // line of defence. DELETE is omitted: normal service never deletes these
+    // rows, and the poll covers out-of-band deletion.
     function onChange(payload: { new: Record<string, unknown> }) {
       const row = payload.new as { cafe_id?: string };
       if (row.cafe_id !== cafeId) return;
@@ -240,6 +240,7 @@ export function BillsBoard({
             event: "UPDATE",
             schema: "public",
             table,
+            filter: `cafe_id=eq.${cafeId}`,
           },
           onChange,
         );

@@ -134,6 +134,7 @@ export function ServiceRequestsPanel({
             event: "UPDATE",
             schema: "public",
             table: "service_requests",
+            filter: `cafe_id=eq.${cafeId}`,
           },
           (payload) => {
             const row = payload.new as {
@@ -246,7 +247,7 @@ export function ServiceRequestsPanel({
         <h2 className="text-sm font-semibold">
           {strings.kitchen.serviceRequests}
         </h2>
-        <Badge variant="warning" className="ml-0.5">
+        <Badge variant="warning" className="ml-0.5" aria-live="polite">
           {requests.length}
         </Badge>
       </div>

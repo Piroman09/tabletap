@@ -196,11 +196,15 @@ async function loadBill(session: SessionRow): Promise<SessionBill | null> {
 
 async function loadRecentlyClosedAt(tableId: string): Promise<string | null> {
   const admin = createAdminClient();
+  // Stale cleanup backdates closed_at to last_activity + 6 hours, which can
+  // still be inside the 15-minute window. Only a staff close should show the
+  // "Table closed" state, and those rows always carry closed_by.
   const { data, error } = await admin
     .from("table_sessions")
     .select("closed_at")
     .eq("table_id", tableId)
     .not("closed_at", "is", null)
+    .not("closed_by", "is", null)
     .order("closed_at", { ascending: false })
     .limit(1)
     .maybeSingle();

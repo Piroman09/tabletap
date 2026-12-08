@@ -185,6 +185,7 @@ export function KitchenBoard({
             event: "UPDATE",
             schema: "public",
             table: "orders",
+            filter: `cafe_id=eq.${cafeId}`,
           },
           (payload) => {
             const row = payload.new as {

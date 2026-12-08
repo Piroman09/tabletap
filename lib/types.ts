@@ -266,11 +266,7 @@ export interface PublicTableState {
   requests: ServiceRequestSummary[];
 }
 
-export type ServiceRequestTableJoin =
-  | { label: string }
-  | { label: string }[]
-  | null
-  | undefined;
+export type ServiceRequestTableJoin = OrderTableJoin;
 
 export type ServiceRequestWithTable = ServiceRequest & {
   cafe_tables?: ServiceRequestTableJoin;

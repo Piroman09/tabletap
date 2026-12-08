@@ -1,15 +1,5 @@
 import { roundMoney } from "./format";
-import type {
-  OrderStatus,
-  SessionSummary,
-  SessionSummaryOrder,
-} from "./types";
-
-const activeStatuses: OrderStatus[] = ["new", "preparing", "ready"];
-
-export function isActiveOrderStatus(status: OrderStatus) {
-  return activeStatuses.includes(status);
-}
+import type { SessionSummary, SessionSummaryOrder } from "./types";
 
 export function summariseSessionOrders(
   orders: SessionSummaryOrder[],
