@@ -24,8 +24,8 @@ manually.
 - **Waiter calls and bill requests** from the public menu, with a 60-second
   cooldown and per-table rate limits. Staff acknowledge or resolve requests from
   the kitchen screen; bill requests link straight to the table's bill.
-- **Staff bills** at `/dashboard/bills`: all open tables, combined items and
-  totals, active requests, and a close flow that refuses while an order is
+- **Staff bills** at `/dashboard/bills`: all open table sessions, combined items
+  and totals, active requests, and a close flow that refuses while an order is
   still new, preparing, or ready.
 - **Owner dashboard**: today's stats, order history and filters, menu and
   category management with image uploads, tables and downloadable/printable QR
@@ -303,7 +303,9 @@ supabase/seed.sql       Development demo data
 - Public menu and order lookups use unguessable tokens and return only the
   requested cafe/order. Public table state omits customer notes.
 - RLS denies anonymous table access. Anon grants are revoked in the migration.
-- Staff can update only order status fields. Owners manage their own cafe.
+- Staff can update order status fields directly. Table sessions are closed and
+  service requests are acknowledged/resolved only through membership-checked
+  RPCs; direct writes to those tables are revoked. Owners manage their own cafe.
 - Uploads are restricted by size, MIME type, and the `<cafe_id>/` storage
   folder policy.
 
@@ -315,6 +317,10 @@ supabase/seed.sql       Development demo data
   Deleting a table sets the order's `table_id` to `null` (`ON DELETE SET NULL`),
   so historical orders no longer show that table name. The delete confirmation
   says so.
+- Orders placed before migration `002` have no table session. They remain in
+  order history and staff order views, but are not included in
+  `/dashboard/bills` or a combined public bill. Sessions begin with the first
+  order placed after the migration.
 - Subscription billing and customer online payments are intentionally out of
   scope for v1. Orders are pay-at-counter and cafe activation/expiry is managed
   manually in `/admin`. There is no online renewal flow; an admin extends
