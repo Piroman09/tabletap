@@ -277,6 +277,95 @@ export type TableSessionWithDetails = TableSession & {
   orders: OrderWithDetails[];
 };
 
+export type ExpenseCategory =
+  | "ingredients"
+  | "supplies"
+  | "salaries"
+  | "rent"
+  | "utilities"
+  | "marketing"
+  | "other";
+
+export interface Expense {
+  id: string;
+  cafe_id: string;
+  category: ExpenseCategory;
+  amount: number;
+  spent_on: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ExpenseRow = Omit<Expense, "amount"> & {
+  amount: number | string;
+};
+
+export interface ReportSummary {
+  sales: number;
+  netSales: number;
+  tax: number;
+  orders: number;
+  average: number;
+  expenses: number;
+  expenseCount: number;
+  profit: number;
+}
+
+export interface ReportDailyRow {
+  date: string;
+  orders: number;
+  sales: number;
+  netSales: number;
+  expenses: number;
+  profit: number;
+}
+
+export interface ReportTopItem {
+  name: string;
+  quantity: number;
+  revenue: number;
+}
+
+export interface ReportHourRow {
+  hour: number;
+  orders: number;
+  sales: number;
+}
+
+export interface ReportTableRow {
+  label: string;
+  orders: number;
+  sales: number;
+}
+
+export interface ReportExpenseCategoryRow {
+  category: ExpenseCategory;
+  total: number;
+}
+
+export interface ReportData {
+  summary: ReportSummary;
+  daily: ReportDailyRow[];
+  topItems: ReportTopItem[];
+  hours: ReportHourRow[];
+  tables: ReportTableRow[];
+  expenseCategories: ReportExpenseCategoryRow[];
+}
+
+export type ReportChartPeriod = "day" | "week" | "month";
+
+export interface ReportChartBucket {
+  key: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+  orders: number;
+  sales: number;
+  expenses: number;
+  profit: number;
+}
+
 export function tableLabel(join: OrderTableJoin): string | null {
   if (!join) return null;
   if (Array.isArray(join)) return join[0]?.label ?? null;

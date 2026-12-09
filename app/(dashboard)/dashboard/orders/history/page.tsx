@@ -12,6 +12,7 @@ import {
   istDateKey,
   roundMoney,
   startOfISTDay,
+  validDateKey,
 } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -42,13 +43,6 @@ const statusDetails: Record<
   served: { label: strings.tracking.served, variant: "secondary" },
   cancelled: { label: strings.tracking.cancelled, variant: "destructive" },
 };
-
-function validDateKey(value: string | undefined) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = startOfISTDay(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return istDateKey(date) === value ? value : null;
-}
 
 function StatusBadge({ status }: { status: OrderStatus }) {
   const details = statusDetails[status];

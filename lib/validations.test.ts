@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import {
+  EXPENSE_CATEGORIES,
+  expenseInputSchema,
+} from "./validations";
+
+const valid = {
+  spentOn: "2026-12-08",
+  category: "ingredients" as const,
+  amount: "125.50",
+  note: "  vegetables  ",
+};
+
+describe("expenseInputSchema", () => {
+  it("accepts and normalizes a valid expense", () => {
+    const result = expenseInputSchema.safeParse(valid);
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toEqual({
+        spentOn: "2026-12-08",
+        category: "ingredients",
+        amount: 125.5,
+        note: "vegetables",
+      });
+    }
+  });
+
+  it("turns a blank note into null", () => {
+    const result = expenseInputSchema.safeParse({
+      ...valid,
+      note: "   ",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.note).toBeNull();
+  });
+
+  it("rounds the amount to two decimals", () => {
+    const result = expenseInputSchema.safeParse({
+      ...valid,
+      amount: "12.345",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.amount).toBe(12.35);
+  });
+
+  it("rejects invalid dates, categories, amounts, and notes", () => {
+    const invalidInputs = [
+      { ...valid, spentOn: "2026-02-30" },
+      { ...valid, category: "travel" },
+      { ...valid, amount: "0" },
+      { ...valid, amount: "-1" },
+      { ...valid, amount: "10000001" },
+      { ...valid, amount: "abc" },
+      { ...valid, note: "x".repeat(201) },
+    ];
+
+    for (const input of invalidInputs) {
+      expect(expenseInputSchema.safeParse(input).success).toBe(false);
+    }
+  });
+
+  it("has the seven fixed categories", () => {
+    expect(EXPENSE_CATEGORIES).toEqual([
+      "ingredients",
+      "supplies",
+      "salaries",
+      "rent",
+      "utilities",
+      "marketing",
+      "other",
+    ]);
+  });
+});

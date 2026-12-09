@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { roundMoney, validDateKey } from "./format";
+import type { ExpenseCategory } from "./types";
 
 export const emailSchema = z
   .string()
@@ -105,3 +107,35 @@ export const serviceRequestSchema = z.object({
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+export const EXPENSE_CATEGORIES = [
+  "ingredients",
+  "supplies",
+  "salaries",
+  "rent",
+  "utilities",
+  "marketing",
+  "other",
+] as const satisfies readonly ExpenseCategory[];
+
+export const expenseInputSchema = z.object({
+  spentOn: z.string().refine(
+    (value) => validDateKey(value) !== null,
+    "Choose a valid date",
+  ),
+  category: z.enum(EXPENSE_CATEGORIES, { message: "Choose a category" }),
+  amount: z.coerce
+    .number({ message: "Enter a valid amount" })
+    .positive("Enter an amount above zero")
+    .max(10_000_000, "Amount is too high")
+    .transform(roundMoney),
+  note: z
+    .string()
+    .trim()
+    .max(200, "Keep the note under 200 characters")
+    .optional()
+    .default("")
+    .transform((value) => value || null),
+});
+
+export type ExpenseInput = z.infer<typeof expenseInputSchema>;

@@ -61,6 +61,13 @@ export function startOfISTDay(dateKey: string) {
   return new Date(`${dateKey}T00:00:00+05:30`);
 }
 
+export function validDateKey(value: string | null | undefined) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = startOfISTDay(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return istDateKey(date) === value ? value : null;
+}
+
 export function endOfISTDay(dateKey: string) {
   return new Date(`${dateKey}T23:59:59.999+05:30`);
 }
