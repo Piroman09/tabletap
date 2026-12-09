@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   ClipboardList,
   History,
   LayoutDashboard,
@@ -47,6 +48,7 @@ const ownerNav = [
     label: strings.nav.history,
     icon: History,
   },
+  { href: "/dashboard/reports", label: strings.nav.reports, icon: BarChart3 },
   { href: "/dashboard/menu", label: strings.nav.menu, icon: UtensilsCrossed },
   { href: "/dashboard/tables", label: strings.nav.tables, icon: QrCode },
   { href: "/dashboard/staff", label: strings.nav.staff, icon: Users },
