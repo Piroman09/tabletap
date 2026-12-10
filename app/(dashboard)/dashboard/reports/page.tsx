@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, TriangleAlert } from "lucide-react";
+import { Plus, Search, TriangleAlert } from "lucide-react";
 import { BusyHoursChart } from "@/components/dashboard/reports/busy-hours-chart";
+import { ExpenseCategoryChart } from "@/components/dashboard/reports/expense-category-chart";
+import { ExpenseDialog } from "@/components/dashboard/reports/expense-dialog";
+import { ExpenseManager } from "@/components/dashboard/reports/expense-manager";
 import { ReportSummaryCards } from "@/components/dashboard/reports/report-summary";
+import { ReportTabs } from "@/components/dashboard/reports/report-tabs";
 import { SalesExpensesChart } from "@/components/dashboard/reports/sales-expenses-chart";
 import { TablePerformance } from "@/components/dashboard/reports/table-performance";
 import { TopItemsChart } from "@/components/dashboard/reports/top-items-chart";
@@ -19,24 +23,33 @@ import {
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  Expense,
+  ExpenseRow,
   ReportChartBucket,
   ReportData,
+  ReportExpenseCategoryRow,
   ReportHourRow,
+  ReportSummary,
   ReportTopItem,
 } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Reports" };
 export const dynamic = "force-dynamic";
 
+function formatPercent(value: number): string {
+  return `${Number(value.toFixed(1))}%`;
+}
+
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: { from?: string; to?: string };
+  searchParams: { tab?: string; from?: string; to?: string };
 }) {
   const { cafe } = await requireOwner();
   const supabase = createSupabaseServerClient();
 
   const defaults = defaultReportRange();
+  const tab = searchParams.tab === "expenses" ? "expenses" : "overview";
   const rawFrom = searchParams.from;
   const rawTo = searchParams.to;
   const from = rawFrom ?? defaults.from;
@@ -54,20 +67,53 @@ export default async function ReportsPage({
 
   let report: ReportData | null = null;
   let unavailable = false;
+  let expenses: Expense[] = [];
+  let expenseListUnavailable = false;
+  let capped = false;
 
   if (!warning) {
-    const { data, error } = await supabase.rpc("cafe_report", {
+    const reportPromise = supabase.rpc("cafe_report", {
       p_cafe_id: cafe.id,
       p_from: from,
       p_to: to,
     });
+    const expensePromise =
+      tab === "expenses"
+        ? supabase
+            .from("expenses")
+            .select(
+              "id, cafe_id, category, amount, spent_on, note, created_at, updated_at",
+            )
+            .eq("cafe_id", cafe.id)
+            .gte("spent_on", from)
+            .lte("spent_on", to)
+            .order("spent_on", { ascending: false })
+            .order("created_at", { ascending: false })
+            .limit(500)
+        : null;
 
-    if (error) {
-      console.error("Could not load report", error);
+    const [reportResult, expenseResult] = await Promise.all([
+      reportPromise,
+      expensePromise,
+    ]);
+
+    if (reportResult.error) {
+      console.error("Could not load report", reportResult.error);
       unavailable = true;
     } else {
-      report = (data as ReportData | null) ?? null;
+      report = (reportResult.data as ReportData | null) ?? null;
       if (!report) unavailable = true;
+    }
+
+    if (expenseResult) {
+      if (expenseResult.error) {
+        console.error("Could not load expense list", expenseResult.error);
+        expenseListUnavailable = true;
+      } else {
+        const rows = (expenseResult.data as ExpenseRow[] | null) ?? [];
+        expenses = rows.map((row) => ({ ...row, amount: Number(row.amount) }));
+        capped = rows.length === 500;
+      }
     }
   }
 
@@ -88,6 +134,7 @@ export default async function ReportsPage({
         method="get"
         className="mt-6 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto] lg:items-end"
       >
+        <input type="hidden" name="tab" value={tab} />
         <div>
           <label
             htmlFor="from"
@@ -111,9 +158,13 @@ export default async function ReportsPage({
           {strings.reports.apply}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/dashboard/reports">{strings.reports.reset}</Link>
+          <Link href={`/dashboard/reports?tab=${tab}`}>
+            {strings.reports.reset}
+          </Link>
         </Button>
       </form>
+
+      <ReportTabs active={tab} from={from} to={to} />
 
       {warning ? (
         <div
@@ -134,7 +185,7 @@ export default async function ReportsPage({
             {strings.reports.unavailableBody}
           </p>
         </div>
-      ) : (
+      ) : tab === "overview" ? (
         <div className="mt-6 space-y-6">
           <ReportSummaryCards summary={report.summary} currency={cafe.currency} />
 
@@ -162,8 +213,158 @@ export default async function ReportsPage({
 
           <TablePerformance tables={report.tables} currency={cafe.currency} />
         </div>
+      ) : (
+        <div className="mt-6 space-y-6">
+          <div className="flex justify-end">
+            <ExpenseDialog
+              defaultDate={to}
+              trigger={
+                <Button type="button">
+                  <Plus />
+                  {strings.reports.expenses.add}
+                </Button>
+              }
+            />
+          </div>
+
+          <ExpenseSummaryCards
+            summary={report.summary}
+            currency={cafe.currency}
+          />
+
+          <div>
+            <ExpenseCategoryChart
+              categories={report.expenseCategories}
+              currency={cafe.currency}
+            />
+            <ExpenseCategoryDetails
+              categories={report.expenseCategories}
+              total={report.summary.expenses}
+              currency={cafe.currency}
+            />
+          </div>
+
+          {expenseListUnavailable ? (
+            <div className="rounded-xl border bg-card px-4 py-6 text-sm text-muted-foreground">
+              {strings.reports.expenses.unavailable}
+            </div>
+          ) : (
+            <ExpenseManager
+              expenses={expenses}
+              currency={cafe.currency}
+              defaultDate={to}
+              capped={capped}
+            />
+          )}
+        </div>
       )}
     </div>
+  );
+}
+
+function ExpenseSummaryCards({
+  summary,
+  currency,
+}: {
+  summary: ReportSummary;
+  currency: string;
+}) {
+  const isLoss = summary.profit < 0;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border bg-card p-4">
+        <p className="text-xs text-muted-foreground">
+          {strings.reports.summary.expenses}
+        </p>
+        <p className="mt-0.5 font-display text-xl font-bold">
+          {formatCurrency(summary.expenses, currency)}
+        </p>
+      </div>
+
+      <div className="rounded-xl border bg-card p-4">
+        <p className="text-xs text-muted-foreground">
+          {strings.reports.expenses.entries}
+        </p>
+        <p className="mt-0.5 font-display text-xl font-bold">
+          {summary.expenseCount}
+        </p>
+      </div>
+
+      <div className="rounded-xl border bg-card p-4">
+        <p className="text-xs text-muted-foreground">
+          {isLoss ? strings.reports.summary.loss : strings.reports.summary.profit}
+        </p>
+        <p
+          className={`mt-0.5 font-display text-xl font-bold ${isLoss ? "text-destructive" : ""}`}
+        >
+          {formatCurrency(
+            isLoss ? Math.abs(summary.profit) : summary.profit,
+            currency,
+          )}
+        </p>
+        {isLoss ? (
+          <p className="mt-1 text-xs font-medium text-destructive">
+            {strings.reports.summary.loss}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ExpenseCategoryDetails({
+  categories,
+  total,
+  currency,
+}: {
+  categories: ReportExpenseCategoryRow[];
+  total: number;
+  currency: string;
+}) {
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-sm font-medium text-primary">
+        {strings.reports.viewFigures}
+      </summary>
+      <div className="mt-2 overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full min-w-[320px] text-sm">
+          <caption className="sr-only">
+            {strings.reports.expenses.byCategory}
+          </caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="px-4 py-3 font-medium">
+                {strings.reports.expenses.category}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.expenses.amount}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.expenses.percentage}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map((row) => (
+              <tr key={row.category} className="border-b last:border-0">
+                <td className="px-4 py-3 font-medium">
+                  {strings.reports.expenseCategories[row.category]}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(row.total, currency)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatPercent(
+                    total > 0 ? (row.total / total) * 100 : 0,
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 

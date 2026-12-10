@@ -408,6 +408,50 @@ export const strings = {
       chartLabel:
         "Orders by hour of day. Exact figures are in the table below.",
     },
+    tabs: {
+      overview: "Overview",
+      expenses: "Expenses",
+    },
+    expenseCategories: {
+      ingredients: "Ingredients",
+      supplies: "Supplies",
+      salaries: "Salaries",
+      rent: "Rent",
+      utilities: "Utilities",
+      marketing: "Marketing",
+      other: "Other",
+    },
+    expenses: {
+      add: "Add expense",
+      edit: "Edit expense",
+      delete: "Delete expense",
+      date: "Date",
+      category: "Category",
+      amount: "Amount",
+      amountHint: "₹",
+      note: "Note",
+      noteHint: "Optional. What was it for?",
+      save: "Save expense",
+      saved: "Expense saved",
+      deleted: "Expense deleted",
+      deleteTitle: "Delete expense?",
+      deleteBody:
+        "This removes {date} · {amount} from your reports. It cannot be undone.",
+      emptyTitle: "No expenses in this range",
+      emptyBody:
+        "Log rent, ingredients, salaries and other costs to see profit.",
+      entries: "Entries",
+      byCategory: "By category",
+      listTitle: "Expense entries",
+      capNote:
+        "Showing the 500 most recent entries. Totals above include every entry in this range.",
+      unavailable:
+        "Could not load the expense list. The totals above are still correct.",
+      categoryEmpty: "No expenses in this range.",
+      categoryChartLabel:
+        "Expenses by category. Exact figures are in the table below.",
+      percentage: "of period expenses",
+    },
     viewFigures: "View exact figures",
   },
   menuAdmin: {
