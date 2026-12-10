@@ -380,6 +380,35 @@ export const strings = {
       sales: "Sales",
       noTable: "No table",
     },
+    trend: {
+      title: "Sales vs expenses",
+      sales: "Sales",
+      expenses: "Expenses",
+      profit: "Profit",
+      period: "Period",
+      noData: "No sales or expenses in this range.",
+      chartLabel:
+        "Sales and expenses by period. Exact figures are in the table below.",
+    },
+    topItems: {
+      title: "Top items",
+      item: "Item",
+      quantity: "Qty",
+      revenue: "Revenue",
+      empty: "No items sold in this range.",
+      chartLabel:
+        "Top items by revenue. Exact figures are in the table below.",
+    },
+    busyHours: {
+      title: "Busiest hours",
+      hour: "Hour",
+      orders: "Orders",
+      sales: "Sales",
+      empty: "No orders in this range.",
+      chartLabel:
+        "Orders by hour of day. Exact figures are in the table below.",
+    },
+    viewFigures: "View exact figures",
   },
   menuAdmin: {
     title: "Menu",

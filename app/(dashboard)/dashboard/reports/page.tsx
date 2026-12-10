@@ -1,16 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, TriangleAlert } from "lucide-react";
+import { BusyHoursChart } from "@/components/dashboard/reports/busy-hours-chart";
 import { ReportSummaryCards } from "@/components/dashboard/reports/report-summary";
+import { SalesExpensesChart } from "@/components/dashboard/reports/sales-expenses-chart";
 import { TablePerformance } from "@/components/dashboard/reports/table-performance";
+import { TopItemsChart } from "@/components/dashboard/reports/top-items-chart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requireOwner } from "@/lib/auth";
-import { validDateKey } from "@/lib/format";
-import { defaultReportRange, reportRangeError } from "@/lib/reports";
+import { formatCurrency, validDateKey } from "@/lib/format";
+import {
+  bucketReportDaily,
+  defaultReportRange,
+  formatHourRange,
+  reportRangeError,
+} from "@/lib/reports";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { ReportData } from "@/lib/types";
+import type {
+  ReportChartBucket,
+  ReportData,
+  ReportHourRow,
+  ReportTopItem,
+} from "@/lib/types";
 
 export const metadata: Metadata = { title: "Reports" };
 export const dynamic = "force-dynamic";
@@ -57,6 +70,8 @@ export default async function ReportsPage({
       if (!report) unavailable = true;
     }
   }
+
+  const buckets = report ? bucketReportDaily(report.daily, from, to) : [];
 
   return (
     <div>
@@ -122,9 +137,188 @@ export default async function ReportsPage({
       ) : (
         <div className="mt-6 space-y-6">
           <ReportSummaryCards summary={report.summary} currency={cafe.currency} />
+
+          <div>
+            <SalesExpensesChart buckets={buckets} currency={cafe.currency} />
+            <ReportTrendDetails buckets={buckets} currency={cafe.currency} />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <TopItemsChart items={report.topItems} currency={cafe.currency} />
+              <ReportTopItemsDetails
+                items={report.topItems}
+                currency={cafe.currency}
+              />
+            </div>
+            <div>
+              <BusyHoursChart hours={report.hours} currency={cafe.currency} />
+              <ReportBusyHoursDetails
+                hours={report.hours}
+                currency={cafe.currency}
+              />
+            </div>
+          </div>
+
           <TablePerformance tables={report.tables} currency={cafe.currency} />
         </div>
       )}
     </div>
+  );
+}
+
+function ReportTrendDetails({
+  buckets,
+  currency,
+}: {
+  buckets: ReportChartBucket[];
+  currency: string;
+}) {
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-sm font-medium text-primary">
+        {strings.reports.viewFigures}
+      </summary>
+      <div className="mt-2 overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full min-w-[420px] text-sm">
+          <caption className="sr-only">{strings.reports.trend.title}</caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="px-4 py-3 font-medium">
+                {strings.reports.trend.period}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.trend.sales}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.trend.expenses}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.trend.profit}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((bucket) => (
+              <tr key={bucket.startDate} className="border-b last:border-0">
+                <td className="px-4 py-3 font-medium">{bucket.label}</td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(bucket.sales, currency)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(bucket.expenses, currency)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(bucket.profit, currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function ReportTopItemsDetails({
+  items,
+  currency,
+}: {
+  items: ReportTopItem[];
+  currency: string;
+}) {
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-sm font-medium text-primary">
+        {strings.reports.viewFigures}
+      </summary>
+      <div className="mt-2 overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full min-w-[320px] text-sm">
+          <caption className="sr-only">{strings.reports.topItems.title}</caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="px-4 py-3 font-medium">
+                {strings.reports.topItems.item}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.topItems.quantity}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.topItems.revenue}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, index) => (
+              <tr
+                key={`${item.name}-${index}`}
+                className="border-b last:border-0"
+              >
+                <td className="px-4 py-3 font-medium">{item.name}</td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {item.quantity}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(item.revenue, currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function ReportBusyHoursDetails({
+  hours,
+  currency,
+}: {
+  hours: ReportHourRow[];
+  currency: string;
+}) {
+  const rows = hours.filter((row) => row.orders > 0);
+
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-sm font-medium text-primary">
+        {strings.reports.viewFigures}
+      </summary>
+      <div className="mt-2 overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full min-w-[320px] text-sm">
+          <caption className="sr-only">
+            {strings.reports.busyHours.title}
+          </caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="px-4 py-3 font-medium">
+                {strings.reports.busyHours.hour}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.busyHours.orders}
+              </th>
+              <th className="px-4 py-3 text-right font-medium">
+                {strings.reports.busyHours.sales}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.hour} className="border-b last:border-0">
+                <td className="px-4 py-3 font-medium">
+                  {formatHourRange(row.hour)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {row.orders}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatCurrency(row.sales, currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
