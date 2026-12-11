@@ -5,7 +5,7 @@ export function ChartSkeleton({ className }: { className?: string }) {
     <div
       aria-hidden
       className={cn(
-        "h-[300px] w-full animate-pulse rounded-xl bg-muted",
+        "h-full w-full animate-pulse rounded-lg bg-muted",
         className,
       )}
     />

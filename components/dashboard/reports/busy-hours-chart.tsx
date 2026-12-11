@@ -16,6 +16,7 @@ import { formatHourRange } from "@/lib/reports";
 import { strings } from "@/lib/strings";
 import type { ReportHourRow } from "@/lib/types";
 import { formatCompactCurrency, useReportChartColors } from "./chart-colors";
+import { ChartFrame } from "./chart-frame";
 import { ChartSkeleton } from "./chart-skeleton";
 import { ChartTooltipCard } from "./chart-tooltip";
 
@@ -63,20 +64,20 @@ export function BusyHoursChart({
       </h2>
 
       {!mounted ? (
-        <div className="mt-3">
+        <ChartFrame>
           <ChartSkeleton />
-        </div>
+        </ChartFrame>
       ) : isEmpty ? (
-        <div className="mt-3 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
-          <p className="text-sm text-muted-foreground">
+        <ChartFrame empty>
+          <p className="px-6 text-center text-sm text-muted-foreground">
             {strings.reports.busyHours.empty}
           </p>
-        </div>
+        </ChartFrame>
       ) : (
-        <div className="mt-3 rounded-xl border bg-card p-3">
+        <ChartFrame>
           <div
             role="group"
-            className="h-[300px] w-full"
+            className="h-full w-full"
             aria-label={strings.reports.busyHours.chartLabel}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -150,7 +151,7 @@ export function BusyHoursChart({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </ChartFrame>
       )}
     </section>
   );

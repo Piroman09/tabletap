@@ -13,6 +13,7 @@ import { strings } from "@/lib/strings";
 import type { ReportExpenseCategoryRow } from "@/lib/types";
 import { EXPENSE_CATEGORIES } from "@/lib/validations";
 import { useReportChartColors } from "./chart-colors";
+import { ChartFrame } from "./chart-frame";
 import { ChartSkeleton } from "./chart-skeleton";
 import { ChartTooltipCard } from "./chart-tooltip";
 
@@ -60,21 +61,21 @@ export function ExpenseCategoryChart({
       </h2>
 
       {!mounted ? (
-        <div className="mt-3">
+        <ChartFrame size="donut">
           <ChartSkeleton />
-        </div>
+        </ChartFrame>
       ) : categories.length === 0 ? (
-        <div className="mt-3 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
-          <p className="text-sm text-muted-foreground">
+        <ChartFrame size="donut" empty>
+          <p className="px-6 text-center text-sm text-muted-foreground">
             {strings.reports.expenses.categoryEmpty}
           </p>
-        </div>
+        </ChartFrame>
       ) : (
-        <div className="mt-3 rounded-xl border bg-card p-3">
+        <ChartFrame size="donut">
           <div
             role="group"
             aria-label={strings.reports.expenses.categoryChartLabel}
-            className="grid gap-4 sm:grid-cols-[minmax(0,260px)_1fr] sm:items-center"
+            className="grid h-full w-full gap-4 sm:grid-cols-[minmax(0,260px)_1fr] sm:items-center"
           >
             <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -120,7 +121,7 @@ export function ExpenseCategoryChart({
               </ResponsiveContainer>
             </div>
 
-            <ul className="space-y-2">
+            <ul className="max-h-[188px] space-y-2 overflow-y-auto sm:max-h-full">
               {rows.map((row) => (
                 <li
                   key={row.category}
@@ -144,7 +145,7 @@ export function ExpenseCategoryChart({
               ))}
             </ul>
           </div>
-        </div>
+        </ChartFrame>
       )}
     </section>
   );

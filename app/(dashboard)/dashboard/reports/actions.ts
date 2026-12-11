@@ -12,21 +12,27 @@ export type ExpenseActionResult = { error?: string };
 const idSchema = z.string().uuid();
 
 function fail(error: unknown): ExpenseActionResult {
-  return {
-    error: error instanceof Error ? error.message : strings.common.somethingWrong,
-  };
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null && "message" in error
+        ? String(error.message)
+        : "Unknown error";
+  console.error("Expense action failed:", message);
+  return { error: strings.common.somethingWrong };
 }
 
 export async function createExpense(
   input: unknown,
 ): Promise<ExpenseActionResult> {
+  const { cafe } = await requireOwner();
+
   const parsed = expenseInputSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message };
   }
 
   try {
-    const { cafe } = await requireOwner();
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("expenses")
@@ -54,6 +60,8 @@ export async function updateExpense(
   id: string,
   input: unknown,
 ): Promise<ExpenseActionResult> {
+  const { cafe } = await requireOwner();
+
   if (!idSchema.safeParse(id).success) return { error: "Invalid expense" };
 
   const parsed = expenseInputSchema.safeParse(input);
@@ -62,7 +70,6 @@ export async function updateExpense(
   }
 
   try {
-    const { cafe } = await requireOwner();
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("expenses")
@@ -88,10 +95,11 @@ export async function updateExpense(
 }
 
 export async function deleteExpense(id: string): Promise<ExpenseActionResult> {
+  const { cafe } = await requireOwner();
+
   if (!idSchema.safeParse(id).success) return { error: "Invalid expense" };
 
   try {
-    const { cafe } = await requireOwner();
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("expenses")

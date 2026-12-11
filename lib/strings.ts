@@ -355,7 +355,7 @@ export const strings = {
     to: "To",
     apply: "Apply",
     reset: "Reset",
-    invalidRange: "The start date must be on or before the end date.",
+    invalidRange: "Enter valid dates with the start date on or before the end date.",
     rangeTooLong: "Choose a range of 366 days or less.",
     unavailableTitle: "Reports are not available yet",
     unavailableBody:
@@ -406,7 +406,7 @@ export const strings = {
       sales: "Sales",
       empty: "No orders in this range.",
       chartLabel:
-        "Orders by hour of day. Exact figures are in the table below.",
+        "Gross sales by hour of day. Orders and exact figures are in the table below.",
     },
     tabs: {
       overview: "Overview",
