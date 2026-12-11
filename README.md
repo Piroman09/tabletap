@@ -30,6 +30,10 @@ manually.
 - **Owner dashboard**: today's stats, order history and filters, menu and
   category management with image uploads, tables and downloadable/printable QR
   codes, staff invites, and cafe settings.
+- **Reports** at `/dashboard/reports`: owner-only Overview and Expenses tabs
+  sharing an IST date range, interactive Recharts sales/expense, top-item,
+  busy-hour, and category charts with text alternatives, table performance, and
+  a manual expense ledger.
 - **Super admin** at `/admin`: all cafes, owner email, 30-day order counts,
   active/inactive status, and plan expiry.
 - **Plan expiry**: owners see a last-day renewal warning; after expiry the menu
@@ -46,6 +50,7 @@ manually.
 - Tailwind CSS and shadcn/ui-style Radix primitives
 - Supabase Postgres, Auth, Realtime, and Storage (`@supabase/ssr`)
 - react-hook-form + zod
+- Recharts for the interactive Reports charts, loaded only on that route
 - `qrcode` + `jszip` for table QR downloads
 - Vercel for hosting
 
@@ -71,6 +76,7 @@ Run the files in order in the Supabase **SQL Editor**:
 
 1. [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql)
 2. [`supabase/migrations/002_table_sessions.sql`](supabase/migrations/002_table_sessions.sql)
+3. [`supabase/migrations/003_reports_expenses.sql`](supabase/migrations/003_reports_expenses.sql)
 
 Or use the Supabase CLI:
 
@@ -86,12 +92,20 @@ The migrations create:
 - The atomic `create_order` function, daily order numbering, and shared table
   session attachment
 - Table sessions, combined bills, and the waiter/bill request RPCs
+- Manual `expenses` with owner-only RLS, plus the owner-scoped `cafe_report` RPC
+  behind the Reports page
 - The Realtime publication entries for `orders`, `table_sessions`, and
   `service_requests`, plus the replica identity and Realtime role grants needed
   for filtered and RLS-protected events
 - The public `menu-images` storage bucket with a 2 MB limit and
   `image/jpeg`, `image/png`, and `image/webp` restrictions
 - Storage policies that only allow owners to write inside `<cafe_id>/`
+
+Reports default to the last 30 days and accept ranges up to 366 days. The sales
+trend groups longer ranges into weekly and then monthly buckets. Gross sales
+include tax; profit is sales before tax minus logged expenses. The expense
+ledger shows the 500 most recent entries in the range while totals still include
+every entry.
 
 If you apply the SQL manually, verify in the Supabase dashboard:
 
@@ -325,5 +339,8 @@ supabase/seed.sql       Development demo data
   scope for v1. Orders are pay-at-counter and cafe activation/expiry is managed
   manually in `/admin`. There is no online renewal flow; an admin extends
   `plan_expires_at` after an off-app payment.
+- Reports reflect only the orders and expenses logged in this app. They are not
+  an accounting, GST, or tax-filing system; use your accounting records for
+  statutory filings.
 - A user currently belongs to one cafe; the dashboard loads their first
   membership.
