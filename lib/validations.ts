@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { roundMoney, validDateKey } from "./format";
+import { STAFF_ROLES } from "./permissions";
 import type { ExpenseCategory } from "./types";
 
 export const emailSchema = z
@@ -68,8 +69,16 @@ export const settingsInputSchema = z.object({
   logoUrl: z.string().url().nullable().optional(),
 });
 
+export const staffRoleSchema = z.enum(STAFF_ROLES);
+
 export const staffInviteSchema = z.object({
   email: emailSchema,
+  role: staffRoleSchema.default("staff"),
+});
+
+export const staffRoleUpdateSchema = z.object({
+  id: z.string().uuid(),
+  role: staffRoleSchema,
 });
 
 const orderItemSchema = z.object({

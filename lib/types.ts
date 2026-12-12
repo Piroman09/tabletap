@@ -1,7 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 
 export type OrderStatus = "new" | "preparing" | "ready" | "served" | "cancelled";
-export type MemberRole = "owner" | "staff";
+export type MemberRole = "owner" | "manager" | "staff" | "kitchen";
 
 export interface Cafe {
   id: string;

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   EXPENSE_CATEGORIES,
   expenseInputSchema,
+  staffInviteSchema,
+  staffRoleUpdateSchema,
 } from "./validations";
 
 const valid = {
@@ -72,5 +74,59 @@ describe("expenseInputSchema", () => {
       "marketing",
       "other",
     ]);
+  });
+});
+
+describe("staff role schemas", () => {
+  it("defaults an invite to staff", () => {
+    const result = staffInviteSchema.safeParse({
+      email: "team@example.com",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.role).toBe("staff");
+  });
+
+  it("accepts manager, staff, and kitchen", () => {
+    for (const role of ["manager", "staff", "kitchen"]) {
+      expect(
+        staffInviteSchema.safeParse({
+          email: "team@example.com",
+          role,
+        }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects owner and unknown roles", () => {
+    for (const role of ["owner", "cook", ""]) {
+      expect(
+        staffInviteSchema.safeParse({
+          email: "team@example.com",
+          role,
+        }).success,
+      ).toBe(false);
+    }
+  });
+
+  it("requires a uuid and a valid role for updates", () => {
+    expect(
+      staffRoleUpdateSchema.safeParse({
+        id: "not-a-uuid",
+        role: "manager",
+      }).success,
+    ).toBe(false);
+    expect(
+      staffRoleUpdateSchema.safeParse({
+        id: "11111111-1111-4111-8111-111111111111",
+        role: "owner",
+      }).success,
+    ).toBe(false);
+    expect(
+      staffRoleUpdateSchema.safeParse({
+        id: "11111111-1111-4111-8111-111111111111",
+        role: "kitchen",
+      }).success,
+    ).toBe(true);
   });
 });
