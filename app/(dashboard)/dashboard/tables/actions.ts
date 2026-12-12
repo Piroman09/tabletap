@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { tableInputSchema } from "@/lib/validations";
@@ -39,7 +39,7 @@ export async function createTable(label: string): Promise<TableActionResult> {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const token = await generateToken();
 
@@ -66,7 +66,7 @@ export async function renameTable(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("cafe_tables")
@@ -86,7 +86,7 @@ export async function deleteTable(id: string): Promise<TableActionResult> {
   if (!idSchema.safeParse(id).success) return { error: "Invalid table" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("cafe_tables")
@@ -109,7 +109,7 @@ export async function setTableActive(
   if (!idSchema.safeParse(id).success) return { error: "Invalid table" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("cafe_tables")

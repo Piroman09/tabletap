@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { BillsBoard } from "@/components/dashboard/bills/bills-board";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
+import { BILLING_ROLES } from "@/lib/permissions";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { closeStaleSessionsForCafe } from "@/lib/table-session-server";
@@ -15,9 +15,7 @@ import type {
 export const dynamic = "force-dynamic";
 
 export default async function BillsPage() {
-  const { membership, cafe } = await requireUser();
-
-  if (!membership || !cafe) redirect("/dashboard");
+  const { cafe } = await requireRole(BILLING_ROLES);
 
   let available = true;
   let sessions: TableSessionWithDetails[] = [];

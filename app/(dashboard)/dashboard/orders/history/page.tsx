@@ -4,7 +4,7 @@ import { ChevronDown, History, Search } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import {
   endOfISTDay,
   formatCurrency,
@@ -54,7 +54,7 @@ export default async function OrderHistoryPage({
 }: {
   searchParams: { from?: string; to?: string; status?: string };
 }) {
-  const { cafe } = await requireOwner();
+  const { cafe } = await requireManager();
   const supabase = createSupabaseServerClient();
 
   const today = istDateKey();

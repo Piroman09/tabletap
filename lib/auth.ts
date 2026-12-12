@@ -3,8 +3,9 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/env";
+import { MANAGER_ROLES, OWNER_ROLES, hasRole, roleHome } from "@/lib/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { Cafe, CafeMember, SessionContext } from "@/lib/types";
+import type { Cafe, CafeMember, MemberRole, SessionContext } from "@/lib/types";
 
 export const getSessionContext = cache(async (): Promise<SessionContext | null> => {
   if (!isSupabaseConfigured()) return null;
@@ -43,15 +44,20 @@ export async function requireUser(): Promise<SessionContext> {
   return context;
 }
 
-export async function requireOwner() {
+export type AuthorizedSessionContext = SessionContext & {
+  membership: CafeMember;
+  cafe: Cafe;
+};
+
+export async function requireRole(
+  allowed: readonly MemberRole[],
+): Promise<AuthorizedSessionContext> {
   const context = await requireUser();
 
-  if (
-    !context.membership ||
-    !context.cafe ||
-    context.membership.role !== "owner"
-  ) {
-    redirect("/dashboard/orders");
+  if (!context.membership || !context.cafe) redirect("/dashboard");
+
+  if (!hasRole(context.membership.role, allowed)) {
+    redirect(roleHome(context.membership.role));
   }
 
   return {
@@ -59,6 +65,14 @@ export async function requireOwner() {
     membership: context.membership,
     cafe: context.cafe,
   };
+}
+
+export async function requireOwner(): Promise<AuthorizedSessionContext> {
+  return requireRole(OWNER_ROLES);
+}
+
+export async function requireManager(): Promise<AuthorizedSessionContext> {
+  return requireRole(MANAGER_ROLES);
 }
 
 export function isSuperAdminEmail(email: string | null | undefined) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TablesManager } from "@/components/dashboard/tables/tables-manager";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CafeTable } from "@/lib/types";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Tables & QR codes" };
 export const dynamic = "force-dynamic";
 
 export default async function TablesPage() {
-  const { cafe } = await requireOwner();
+  const { cafe } = await requireManager();
   const supabase = createSupabaseServerClient();
   const { data: tables } = await supabase
     .from("cafe_tables")

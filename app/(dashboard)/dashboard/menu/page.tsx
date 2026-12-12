@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MenuManager } from "@/components/dashboard/menu/menu-manager";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Category, MenuItem } from "@/lib/types";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Menu" };
 export const dynamic = "force-dynamic";
 
 export default async function MenuPage() {
-  const { cafe } = await requireOwner();
+  const { cafe } = await requireManager();
   const supabase = createSupabaseServerClient();
 
   const [{ data: categories }, { data: items }] = await Promise.all([

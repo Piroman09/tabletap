@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { ArrowLeft, QrCode as QrCodeIcon } from "lucide-react";
 import { PrintButton } from "@/components/dashboard/tables/print-button";
 import { Button } from "@/components/ui/button";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { APP_URL } from "@/lib/env";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Print QR codes" };
 export const dynamic = "force-dynamic";
 
 export default async function PrintTablesPage() {
-  const { cafe } = await requireOwner();
+  const { cafe } = await requireManager();
   const supabase = createSupabaseServerClient();
   const { data: tables } = await supabase
     .from("cafe_tables")

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -27,7 +27,7 @@ export async function createCategory(name: string): Promise<MenuActionResult> {
   }
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { data: last } = await supabase
       .from("categories")
@@ -60,7 +60,7 @@ export async function renameCategory(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("categories")
@@ -80,7 +80,7 @@ export async function deleteCategory(id: string): Promise<MenuActionResult> {
   if (!idSchema.safeParse(id).success) return { error: "Invalid category" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("categories")
@@ -103,7 +103,7 @@ export async function setCategoryVisibility(
   if (!idSchema.safeParse(id).success) return { error: "Invalid category" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("categories")
@@ -126,7 +126,7 @@ export async function moveCategory(
   if (!idSchema.safeParse(id).success) return { error: "Invalid category" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { data: categories, error } = await supabase
       .from("categories")
@@ -181,7 +181,7 @@ export async function saveMenuItem(input: {
   }
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const categoryId = parsed.data.categoryId ?? null;
 
@@ -241,7 +241,7 @@ export async function deleteMenuItem(id: string): Promise<MenuActionResult> {
   if (!idSchema.safeParse(id).success) return { error: "Invalid item" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("menu_items")
@@ -264,7 +264,7 @@ export async function setItemAvailability(
   if (!idSchema.safeParse(id).success) return { error: "Invalid item" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { error } = await supabase
       .from("menu_items")
@@ -287,7 +287,7 @@ export async function moveMenuItem(
   if (!idSchema.safeParse(id).success) return { error: "Invalid item" };
 
   try {
-    const { cafe } = await requireOwner();
+    const { cafe } = await requireManager();
     const supabase = createSupabaseServerClient();
     const { data: item } = await supabase
       .from("menu_items")

@@ -10,7 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireOwner } from "@/lib/auth";
+import { requireManager } from "@/lib/auth";
 import { formatCurrency, roundMoney, startOfTodayIST } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -41,7 +41,7 @@ function greeting() {
 }
 
 export default async function DashboardPage() {
-  const { cafe } = await requireOwner();
+  const { cafe } = await requireManager();
   const supabase = createSupabaseServerClient();
 
   const [{ data: orderData }, { count: menuCount }, { count: tableCount }] =

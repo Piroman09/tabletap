@@ -1,15 +1,13 @@
-import { redirect } from "next/navigation";
 import { KitchenBoard } from "@/components/dashboard/orders/kitchen-board";
-import { requireUser } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
+import { ALL_ROLES } from "@/lib/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { OrderWithDetails, ServiceRequestWithTable } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
-  const { membership, cafe } = await requireUser();
-
-  if (!membership || !cafe) redirect("/dashboard");
+  const { cafe } = await requireRole(ALL_ROLES);
 
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase

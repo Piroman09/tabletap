@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/format";
+import { roleHome } from "@/lib/permissions";
 import { strings } from "@/lib/strings";
 import type { MemberRole } from "@/lib/types";
 
@@ -55,10 +56,34 @@ const ownerNav = [
   { href: "/dashboard/settings", label: strings.nav.settings, icon: Settings },
 ];
 
+const managerNav = [
+  { href: "/dashboard", label: strings.nav.dashboard, icon: LayoutDashboard },
+  { href: "/dashboard/orders", label: strings.nav.orders, icon: ClipboardList },
+  { href: "/dashboard/bills", label: strings.nav.bills, icon: ReceiptText },
+  {
+    href: "/dashboard/orders/history",
+    label: strings.nav.history,
+    icon: History,
+  },
+  { href: "/dashboard/menu", label: strings.nav.menu, icon: UtensilsCrossed },
+  { href: "/dashboard/tables", label: strings.nav.tables, icon: QrCode },
+];
+
 const staffNav = [
   { href: "/dashboard/orders", label: strings.nav.orders, icon: ClipboardList },
   { href: "/dashboard/bills", label: strings.nav.bills, icon: ReceiptText },
 ];
+
+const kitchenNav = [
+  { href: "/dashboard/orders", label: strings.nav.orders, icon: ClipboardList },
+];
+
+const navByRole: Record<MemberRole, typeof ownerNav> = {
+  owner: ownerNav,
+  manager: managerNav,
+  staff: staffNav,
+  kitchen: kitchenNav,
+};
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
@@ -116,7 +141,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const nav = role === "owner" ? ownerNav : staffNav;
+  const nav = navByRole[role] ?? staffNav;
   const wide = pathname === "/dashboard/orders";
 
   return (
@@ -128,7 +153,7 @@ export function DashboardShell({
         )}
       >
         <div className="flex h-16 items-center border-b px-5">
-          <Link href="/dashboard" aria-label="Dashboard home">
+          <Link href={roleHome(role)} aria-label="Dashboard home">
             <Logo />
           </Link>
         </div>
@@ -245,7 +270,13 @@ export function DashboardShell({
         <DialogContent className="left-0 top-0 flex h-full w-[19rem] max-w-[88vw] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-r p-0">
           <DialogTitle className="sr-only">Navigation</DialogTitle>
           <div className="flex h-16 items-center border-b px-5">
-            <Logo />
+            <Link
+              href={roleHome(role)}
+              aria-label="Dashboard home"
+              onClick={() => setMobileOpen(false)}
+            >
+              <Logo />
+            </Link>
           </div>
           <div className="border-b px-5 py-4">
             <p className="truncate font-display text-base font-semibold">
