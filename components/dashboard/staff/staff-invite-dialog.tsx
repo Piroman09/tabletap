@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { Copy, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +20,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { STAFF_ROLES } from "@/lib/permissions";
 import { strings } from "@/lib/strings";
 import type { StaffActionResult } from "@/app/(dashboard)/dashboard/staff/actions";
 
@@ -30,6 +38,7 @@ const schema = z.object({
     .min(1, "Email is required")
     .email("Enter a valid email")
     .max(160),
+  role: z.enum(STAFF_ROLES),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -46,12 +55,13 @@ export function StaffInviteDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "" },
+    defaultValues: { email: "", role: "staff" },
   });
 
   function handleOpenChange(next: boolean) {
@@ -65,7 +75,7 @@ export function StaffInviteDialog({
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
-    const response = await inviteStaff({ email: values.email });
+    const response = await inviteStaff(values);
 
     if (response.error) {
       setFormError(response.error);
@@ -162,6 +172,34 @@ export function StaffInviteDialog({
                   {errors.email.message}
                 </p>
               )}
+            </div>
+
+            <div>
+              <Label htmlFor="staff-role">{strings.staff.role}</Label>
+              <Controller
+                name="role"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="staff-role" className="mt-1.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STAFF_ROLES.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {strings.staff[role]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                {strings.staff.roleHint}
+              </p>
             </div>
 
             {formError && (

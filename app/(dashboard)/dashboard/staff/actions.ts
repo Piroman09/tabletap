@@ -7,7 +7,7 @@ import { requireOwner } from "@/lib/auth";
 import { strings } from "@/lib/strings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { emailSchema } from "@/lib/validations";
+import { staffInviteSchema, staffRoleUpdateSchema } from "@/lib/validations";
 
 export type StaffActionResult = {
   error?: string;
@@ -17,7 +17,6 @@ export type StaffActionResult = {
 };
 
 const idSchema = z.string().uuid();
-const inviteSchema = z.object({ email: emailSchema });
 
 async function findUserByEmail(email: string) {
   const admin = createAdminClient();
@@ -41,7 +40,7 @@ async function findUserByEmail(email: string) {
 }
 
 export async function inviteStaff(input: unknown): Promise<StaffActionResult> {
-  const parsed = inviteSchema.safeParse(input);
+  const parsed = staffInviteSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message };
   }
@@ -67,7 +66,7 @@ export async function inviteStaff(input: unknown): Promise<StaffActionResult> {
       const { error } = await supabase.from("cafe_members").insert({
         cafe_id: cafe.id,
         user_id: existingUser.id,
-        role: "staff",
+        role: parsed.data.role,
       });
 
       if (error) return { error: error.message };
@@ -93,7 +92,7 @@ export async function inviteStaff(input: unknown): Promise<StaffActionResult> {
     const { error: memberError } = await supabase.from("cafe_members").insert({
       cafe_id: cafe.id,
       user_id: created.user.id,
-      role: "staff",
+      role: parsed.data.role,
     });
 
     if (memberError) {
@@ -103,6 +102,40 @@ export async function inviteStaff(input: unknown): Promise<StaffActionResult> {
 
     revalidatePath("/dashboard/staff");
     return { email, tempPassword: password };
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error ? error.message : strings.common.somethingWrong,
+    };
+  }
+}
+
+export async function updateStaffRole(
+  id: string,
+  role: string,
+): Promise<StaffActionResult> {
+  const parsed = staffRoleUpdateSchema.safeParse({ id, role });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message };
+  }
+
+  try {
+    const { cafe } = await requireOwner();
+    const supabase = createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("cafe_members")
+      .update({ role: parsed.data.role })
+      .eq("id", parsed.data.id)
+      .eq("cafe_id", cafe.id)
+      .neq("role", "owner")
+      .select("id")
+      .maybeSingle();
+
+    if (error) return { error: error.message };
+    if (!data) return { error: "Invalid staff member" };
+
+    revalidatePath("/dashboard/staff");
+    return {};
   } catch (error) {
     return {
       error:
@@ -125,7 +158,7 @@ export async function removeStaff(id: string): Promise<StaffActionResult> {
       .delete()
       .eq("id", id)
       .eq("cafe_id", cafe.id)
-      .eq("role", "staff");
+      .neq("role", "owner");
 
     if (error) return { error: error.message };
 

@@ -4,9 +4,11 @@ import { Trash2, Users } from "lucide-react";
 import { removeStaff } from "@/app/(dashboard)/dashboard/staff/actions";
 import { ConfirmButton } from "@/components/dashboard/confirm-button";
 import { StaffInviteDialog } from "@/components/dashboard/staff/staff-invite-dialog";
+import { StaffRoleSelect } from "@/components/dashboard/staff/staff-role-select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatDate, initials } from "@/lib/format";
+import type { StaffRole } from "@/lib/permissions";
 import { strings } from "@/lib/strings";
 import type { StaffMember } from "@/lib/types";
 
@@ -17,7 +19,7 @@ export function StaffManager({
   staff: StaffMember[];
   currentUserId: string;
 }) {
-  const staffCount = staff.filter((member) => member.role === "staff").length;
+  const staffCount = staff.filter((member) => member.role !== "owner").length;
 
   return (
     <div>
@@ -46,9 +48,15 @@ export function StaffManager({
                     {strings.staff.joined} {formatDate(member.created_at)}
                   </p>
                 </div>
-                <Badge variant={isOwner ? "default" : "secondary"}>
-                  {isOwner ? strings.staff.owner : strings.staff.staff}
-                </Badge>
+                {isOwner ? (
+                  <Badge variant="default">{strings.staff.owner}</Badge>
+                ) : (
+                  <StaffRoleSelect
+                    memberId={member.id}
+                    value={member.role as StaffRole}
+                    label={label}
+                  />
+                )}
                 {isYou && (
                   <Badge variant="outline">{strings.staff.you}</Badge>
                 )}
