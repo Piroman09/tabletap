@@ -27,9 +27,12 @@ manually.
 - **Staff bills** at `/dashboard/bills`: all open table sessions, combined items
   and totals, active requests, and a close flow that refuses while an order is
   still new, preparing, or ready.
+- **Role-based dashboard**: owners manage the team and cafe settings; managers
+  run the dashboard, live orders, bills, history, menu, and tables; staff see
+  live orders and bills; kitchen sees live orders only.
 - **Owner dashboard**: today's stats, order history and filters, menu and
   category management with image uploads, tables and downloadable/printable QR
-  codes, staff invites, and cafe settings.
+  codes, staff invites with role selection, and cafe settings.
 - **Reports** at `/dashboard/reports`: owner-only Overview and Expenses tabs
   sharing an IST date range, interactive Recharts sales/expense, top-item,
   busy-hour, and category charts with text alternatives, table performance, and
@@ -43,6 +46,19 @@ manually.
 - **Security**: Row Level Security on every table, server-authoritative
   pricing, service role isolated to server-only code, random QR and public
   order tokens, zod validation, and a per-table order rate limit.
+
+### Roles
+
+| Role | Can use |
+| --- | --- |
+| Owner | Everything: dashboard, live orders, bills, history, reports, menu, tables, staff, and settings. Only owners can invite/change/remove team members, edit expenses, change cafe settings, or manage the plan. |
+| Manager | Dashboard, live orders, bills, history, menu, tables, and QR print. No reports, expenses, staff, or settings. |
+| Staff | Live orders and bills. |
+| Kitchen | Live orders only. Kitchen can move an active order toward served or cancelled, but cannot read closed orders, close bills, or handle service requests. |
+
+Enforcement is layered: navigation and pages hide or redirect unavailable
+sections, server actions repeat the role check, and Postgres RLS/RPC checks
+protect direct API access.
 
 ## Tech stack
 
@@ -77,6 +93,8 @@ Run the files in order in the Supabase **SQL Editor**:
 1. [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql)
 2. [`supabase/migrations/002_table_sessions.sql`](supabase/migrations/002_table_sessions.sql)
 3. [`supabase/migrations/003_reports_expenses.sql`](supabase/migrations/003_reports_expenses.sql)
+4. [`supabase/migrations/004_staff_roles.sql`](supabase/migrations/004_staff_roles.sql)
+5. [`supabase/migrations/005_order_status_rpc.sql`](supabase/migrations/005_order_status_rpc.sql)
 
 Or use the Supabase CLI:
 
@@ -92,6 +110,13 @@ The migrations create:
 - The atomic `create_order` function, daily order numbering, and shared table
   session attachment
 - Table sessions, combined bills, and the waiter/bill request RPCs
+- The four roles (`owner`, `manager`, `staff`, `kitchen`), role helpers, and
+  role-scoped RLS for menu, tables, orders, bills, requests, reports, expenses,
+  staff, and storage. Manager writes are limited to menu, tables, and images;
+  reports, expenses, staff, and settings stay owner-only.
+- The kitchen-safe `update_order_status` RPC. Direct kitchen updates to a
+  served/cancelled order would leave the new row outside the kitchen SELECT
+  policy, so the validated security-definer function performs that transition.
 - Manual `expenses` with owner-only RLS, plus the owner-scoped `cafe_report` RPC
   behind the Reports page
 - The Realtime publication entries for `orders`, `table_sessions`, and
@@ -99,7 +124,8 @@ The migrations create:
   for filtered and RLS-protected events
 - The public `menu-images` storage bucket with a 2 MB limit and
   `image/jpeg`, `image/png`, and `image/webp` restrictions
-- Storage policies that only allow owners to write inside `<cafe_id>/`
+- Storage policies that only allow owners and managers to write inside
+  `<cafe_id>/`
 
 Reports default to the last 30 days and accept ranges up to 366 days. The sales
 trend groups longer ranges into weekly and then monthly buckets. Gross sales
@@ -222,9 +248,9 @@ print QR codes. Changing it later invalidates previously printed codes.
 
 ## 8. Manual end-to-end checklist
 
-Run this after connecting a real Supabase project. The shared-session and
-service-request slice has been exercised against the linked demo project; the
-rest of this checklist is the full regression pass.
+Run this after connecting a real Supabase project. The shared-session,
+service-request, role, and kitchen-board slices have been exercised against the
+linked demo project; the rest of this checklist is the full regression pass.
 
 1. Sign up as a new owner; add 2 categories, 5 items, and 3 tables.
 2. Open a table QR link on a phone; add items and place an order with a note.
@@ -242,15 +268,27 @@ rest of this checklist is the full regression pass.
    ordering is paused, including direct order requests. Extend the plan in
    `/admin` and confirm ordering resumes. Renewal is manual; there is no online
    payment flow.
-9. Sign in as staff and confirm only `/dashboard/orders` is available; typing
-   an owner URL redirects away.
-10. Sign in as a non-super-admin and confirm `/admin` is unavailable.
-11. Confirm a cafe can never read or modify another cafe's rows. In Supabase,
+9. Sign in as owner and invite one Manager, one Staff member, and one Kitchen
+   member. Change a non-owner role, then remove one non-owner. The owner row
+   must stay static. As owner, open every nav item, including Reports, Staff,
+   and Settings.
+10. Sign in as Manager. Confirm Dashboard, Live orders, Bills, History, Menu,
+    and Tables work; Reports, Staff, and Settings redirect to the dashboard.
+    Create/edit/delete a category, menu item (including an image), and table.
+11. Sign in as Staff. Confirm only Live orders and Bills are in the nav; every
+    other dashboard URL redirects to Live orders. Close a served table and
+    acknowledge a service request.
+12. Sign in as Kitchen. Confirm only Live orders is in the nav; every other
+    dashboard URL redirects to Live orders. Move an order to served and confirm
+    it disappears. Confirm the service-request panel is absent and kitchen
+    cannot close a bill or acknowledge a request.
+13. Sign in as a non-super-admin and confirm `/admin` is unavailable.
+14. Confirm a cafe can never read or modify another cafe's rows. In Supabase,
     verify RLS is enabled on every public table and that the kitchen screen
     does not receive another cafe's Realtime events.
-12. Request a password reset, open the email link, set a new password, and log
+15. Request a password reset, open the email link, set a new password, and log
     in with it.
-13. Run `npm test`, `npm run lint`, and `npm run build`; all must pass before
+16. Run `npm test`, `npm run lint`, and `npm run build`; all must pass before
     deploying.
 
 ### Table session and service request checks
@@ -259,15 +297,17 @@ rest of this checklist is the full regression pass.
    each profile. Both guests should see the same combined bill total, and
    neither should see the other guest's private order note.
 2. Request a waiter from one menu. The request should appear on
-   `/dashboard/orders` without a reload, with a toast. Acknowledge it and confirm
-   the guest sees **Staff on the way**. Resolve it and confirm the guest can
-   request again after the cooldown.
-3. Request the bill. Confirm the kitchen panel shows the bill request and that
-   **Open bill** goes to `/dashboard/bills`.
+   `/dashboard/orders` for owner, manager, and staff without a reload, with a
+   toast. The kitchen board must not show the request panel. Acknowledge it and
+   confirm the guest sees **Staff on the way**. Resolve it and confirm the guest
+   can request again after the cooldown.
+3. Request the bill. Confirm the dashboard request panel shows the bill request
+   and that **Open bill** goes to `/dashboard/bills`. Kitchen must not see it.
 4. On the bills screen, try to close a table with a new, preparing, or ready
    order. Closing must be refused with an active-order message. Serve or cancel
-   all orders, then close the table and confirm the guest bill is replaced by
-   the recently-closed state and a new order starts a fresh session.
+   all orders, then close the table as owner, manager, or staff and confirm the
+   guest bill is replaced by the recently-closed state and a new order starts a
+   fresh session. Kitchen must be redirected away from bills.
 5. Force `last_activity_at` more than 6 hours back while an order is still
    active. Confirm the table is blocked, a new order returns 409, and a waiter
    call is stored against the table without reviving the session. Serve the
@@ -317,9 +357,14 @@ supabase/seed.sql       Development demo data
 - Public menu and order lookups use unguessable tokens and return only the
   requested cafe/order. Public table state omits customer notes.
 - RLS denies anonymous table access. Anon grants are revoked in the migration.
-- Staff can update order status fields directly. Table sessions are closed and
-  service requests are acknowledged/resolved only through membership-checked
-  RPCs; direct writes to those tables are revoked. Owners manage their own cafe.
+- Staff can update active order status fields directly. Kitchen served and
+  cancelled transitions go through the membership- and state-checked
+  `update_order_status` RPC and then leave the kitchen's readable set. Table
+  sessions are closed and service requests are acknowledged/resolved only
+  through membership-checked RPCs; direct writes to those tables are revoked.
+  Owners manage the team, cafe settings, expenses, and reports. Managers can
+  write menu, table, and menu-image data only. Reports, expenses, staff, and
+  settings are owner-only at both the page and RLS/RPC layers.
 - Uploads are restricted by size, MIME type, and the `<cafe_id>/` storage
   folder policy.
 
