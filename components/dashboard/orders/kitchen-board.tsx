@@ -55,12 +55,14 @@ export function KitchenBoard({
   initialOrders,
   initialRequests,
   initialNow,
+  canHandleRequests,
 }: {
   cafeId: string;
   currency: string;
   initialOrders: OrderWithDetails[];
   initialRequests: ServiceRequestWithTable[];
   initialNow: number;
+  canHandleRequests: boolean;
 }) {
   const [orders, setOrders] = useState<OrderWithDetails[]>(() =>
     sortOrders(initialOrders),
@@ -272,11 +274,10 @@ export function KitchenBoard({
     );
 
     const supabase = createClient();
-    const { error } = await supabase
-      .from("orders")
-      .update({ status })
-      .eq("id", order.id)
-      .eq("cafe_id", cafeId);
+    const { error } = await supabase.rpc("update_order_status", {
+      p_order_id: order.id,
+      p_status: status,
+    });
 
     if (error) {
       setOrders((prev) => {
@@ -384,10 +385,12 @@ export function KitchenBoard({
         </div>
       </div>
 
-      <ServiceRequestsPanel
-        cafeId={cafeId}
-        initialRequests={initialRequests}
-      />
+      {canHandleRequests && (
+        <ServiceRequestsPanel
+          cafeId={cafeId}
+          initialRequests={initialRequests}
+        />
+      )}
 
       <div className="mt-6 lg:hidden">
         <Tabs

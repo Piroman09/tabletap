@@ -7,7 +7,8 @@ import type { OrderWithDetails, ServiceRequestWithTable } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
-  const { cafe } = await requireRole(ALL_ROLES);
+  const { membership, cafe } = await requireRole(ALL_ROLES);
+  const canHandleRequests = membership.role !== "kitchen";
 
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
@@ -23,22 +24,24 @@ export default async function OrdersPage() {
   }
 
   let initialRequests: ServiceRequestWithTable[] = [];
-  try {
-    const requestResult = await supabase
-      .from("service_requests")
-      .select("*, cafe_tables(label)")
-      .eq("cafe_id", cafe.id)
-      .in("status", ["open", "acknowledged"])
-      .order("created_at", { ascending: true });
+  if (canHandleRequests) {
+    try {
+      const requestResult = await supabase
+        .from("service_requests")
+        .select("*, cafe_tables(label)")
+        .eq("cafe_id", cafe.id)
+        .in("status", ["open", "acknowledged"])
+        .order("created_at", { ascending: true });
 
-    if (requestResult.error) {
-      console.error("Could not load service requests", requestResult.error);
-    } else {
-      initialRequests = (requestResult.data ??
-        []) as ServiceRequestWithTable[];
+      if (requestResult.error) {
+        console.error("Could not load service requests", requestResult.error);
+      } else {
+        initialRequests = (requestResult.data ??
+          []) as ServiceRequestWithTable[];
+      }
+    } catch (requestError) {
+      console.error("Could not load service requests", requestError);
     }
-  } catch (requestError) {
-    console.error("Could not load service requests", requestError);
   }
 
   return (
@@ -48,6 +51,7 @@ export default async function OrdersPage() {
       initialOrders={(data ?? []) as OrderWithDetails[]}
       initialRequests={initialRequests}
       initialNow={Date.now()}
+      canHandleRequests={canHandleRequests}
     />
   );
 }
