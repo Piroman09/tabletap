@@ -43,6 +43,10 @@ manually.
   stays visible but new orders are paused until an admin extends the plan.
 - **Appearance**: Light, Dark, and System themes across the app, with print
   output kept light.
+- **Cafe branding**: owners choose one of six accessible menu accent presets
+  for the public menu, cart, table bill, and order tracking. The existing logo
+  is reused throughout the guest journey; dashboard, admin, and QR print stay
+  TableTap-branded.
 - **Security**: Row Level Security on every table, server-authoritative
   pricing, service role isolated to server-only code, random QR and public
   order tokens, zod validation, and a per-table order rate limit.
@@ -95,6 +99,7 @@ Run the files in order in the Supabase **SQL Editor**:
 3. [`supabase/migrations/003_reports_expenses.sql`](supabase/migrations/003_reports_expenses.sql)
 4. [`supabase/migrations/004_staff_roles.sql`](supabase/migrations/004_staff_roles.sql)
 5. [`supabase/migrations/005_order_status_rpc.sql`](supabase/migrations/005_order_status_rpc.sql)
+6. [`supabase/migrations/006_cafe_accent.sql`](supabase/migrations/006_cafe_accent.sql)
 
 Or use the Supabase CLI:
 
@@ -117,6 +122,9 @@ The migrations create:
 - The kitchen-safe `update_order_status` RPC. Direct kitchen updates to a
   served/cancelled order would leave the new row outside the kitchen SELECT
   policy, so the validated security-definer function performs that transition.
+- The cafe `accent_preset` column with six allowed values, a `forest` default,
+  and an owner-updatable column grant. Existing cafes receive `forest`;
+  managers and staff cannot change the accent.
 - Manual `expenses` with owner-only RLS, plus the owner-scoped `cafe_report` RPC
   behind the Reports page
 - The Realtime publication entries for `orders`, `table_sessions`, and
@@ -218,6 +226,20 @@ without a flash on reload. The public menu follows the customer's system
 preference by default until they toggle it from the menu header. Printed QR
 pages always render on white.
 
+### Branding
+
+Owners choose a **Menu accent** in **Settings**. It is saved on the cafe, not on
+the owner's device, and appears on the public menu, cart, table bill, and order
+tracking page. The six presets are Forest, Terracotta, Ocean, Plum, Amber, and
+Ink; Forest is the default and matches the existing palette. Each preset has a
+tuned shade for Light and Dark mode.
+
+Branding uses the logo already uploaded in Settings. Dashboard, `/admin`, QR
+print output, order status colours, and the TableTap logo keep the TableTap
+palette. The accent is independent of the per-device Light/Dark/System setting.
+Menu layout themes, custom hex colours, and custom domains are not part of this
+slice.
+
 ## 6. Make yourself super admin
 
 1. Add your login email to `SUPER_ADMIN_EMAILS` in `.env.local`:
@@ -249,8 +271,9 @@ print QR codes. Changing it later invalidates previously printed codes.
 ## 8. Manual end-to-end checklist
 
 Run this after connecting a real Supabase project. The shared-session,
-service-request, role, and kitchen-board slices have been exercised against the
-linked demo project; the rest of this checklist is the full regression pass.
+service-request, role, kitchen-board, and branding slices have been exercised
+against the linked demo project; the rest of this checklist is the full
+regression pass.
 
 1. Sign up as a new owner; add 2 categories, 5 items, and 3 tables.
 2. Open a table QR link on a phone; add items and place an order with a note.
@@ -335,6 +358,23 @@ linked demo project; the rest of this checklist is the full regression pass.
    menu opens. Place and delete a test order, then restore the demo cafe's
    `plan_expires_at` to `null`.
 
+### Branding checks
+
+1. As owner, open **Settings → Menu accent**. Confirm all six presets are
+   visible, Forest is selected, and the guest preview uses the current logo or
+   the cafe initial.
+2. Select each preset and confirm the preview's selected chip and Add capsule
+   change together. Save Terracotta, reload, and confirm it persisted.
+3. Open the public menu, cart, table bill, and order tracking in Light and Dark.
+   Confirm the buttons, selected category chips, links, and focus rings use the
+   same accent, the logo or initial is intact on the cart, and 390px has no
+   horizontal overflow.
+4. Confirm the dashboard, `/admin`, and `/dashboard/tables/print` remain
+   TableTap green and print output stays white. The TableTap footer logo should
+   not change colour.
+5. Restore Forest after testing. Delete any test order, table session, or
+   service request created for the check.
+
 ## Project structure
 
 ```text
@@ -365,6 +405,10 @@ supabase/seed.sql       Development demo data
   Owners manage the team, cafe settings, expenses, and reports. Managers can
   write menu, table, and menu-image data only. Reports, expenses, staff, and
   settings are owner-only at both the page and RLS/RPC layers.
+- Cafe settings writes are owner-only. The `cafes` update grant covers the
+  profile fields plus `accent_preset`; billing and subscription fields such as
+  `plan_expires_at` are not grantable to authenticated users and remain
+  admin-managed.
 - Uploads are restricted by size, MIME type, and the `<cafe_id>/` storage
   folder policy.
 
