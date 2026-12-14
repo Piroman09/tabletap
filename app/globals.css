@@ -60,6 +60,18 @@
     --nonveg: 27 96% 61%;
   }
 
+  [data-accent] {
+    --primary: var(--accent-primary-light, 155 55% 23%);
+    --primary-foreground: var(--accent-primary-foreground-light, 0 0% 100%);
+    --ring: var(--accent-primary-light, 155 55% 23%);
+  }
+
+  .dark [data-accent] {
+    --primary: var(--accent-primary-dark, 155 45% 55%);
+    --primary-foreground: var(--accent-primary-foreground-dark, 160 20% 8%);
+    --ring: var(--accent-primary-dark, 155 45% 55%);
+  }
+
   * {
     @apply border-border;
   }

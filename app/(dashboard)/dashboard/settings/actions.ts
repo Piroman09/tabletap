@@ -29,6 +29,7 @@ export async function saveCafeSettings(
         phone: parsed.data.phone || null,
         tax_percent: parsed.data.taxPercent,
         is_accepting_orders: parsed.data.isAcceptingOrders,
+        accent_preset: parsed.data.accentPreset,
       })
       .eq("id", cafe.id);
 

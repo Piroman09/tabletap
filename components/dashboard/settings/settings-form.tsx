@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { saveCafeSettings } from "@/app/(dashboard)/dashboard/settings/actions";
+import { AccentField } from "@/components/dashboard/settings/accent-field";
 import { LogoField } from "@/components/dashboard/settings/logo-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  normalizeAccentPreset,
+  type AccentPreset,
+} from "@/lib/branding";
 import { strings } from "@/lib/strings";
 import type { Cafe } from "@/lib/types";
 
@@ -43,6 +48,9 @@ type FormValues = z.infer<typeof schema>;
 export function SettingsForm({ cafe }: { cafe: Cafe }) {
   const router = useRouter();
   const [logoUrl, setLogoUrl] = useState<string | null>(cafe.logo_url);
+  const [accentPreset, setAccentPreset] = useState<AccentPreset>(
+    normalizeAccentPreset(cafe.accent_preset),
+  );
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -71,6 +79,7 @@ export function SettingsForm({ cafe }: { cafe: Cafe }) {
       taxPercent: Number(values.taxPercent),
       isAcceptingOrders: values.isAcceptingOrders,
       logoUrl,
+      accentPreset,
     });
 
     if (result.error) {
@@ -92,6 +101,13 @@ export function SettingsForm({ cafe }: { cafe: Cafe }) {
         </CardHeader>
         <CardContent className="space-y-5">
           <LogoField value={logoUrl} onChange={setLogoUrl} cafeId={cafe.id} />
+
+          <AccentField
+            value={accentPreset}
+            onChange={setAccentPreset}
+            cafeName={cafe.name}
+            logoUrl={logoUrl}
+          />
 
           <div>
             <Label htmlFor="name">{strings.settings.name}</Label>
