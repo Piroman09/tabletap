@@ -17,6 +17,7 @@ import { VegMark } from "@/components/menu/veg-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cartCount, loadCart, saveCart } from "@/lib/cart";
+import { accentStyle, normalizeAccentPreset } from "@/lib/branding";
 import { formatCurrency, roundMoney } from "@/lib/format";
 import { orderingBlockReason } from "@/lib/plan";
 import { strings } from "@/lib/strings";
@@ -117,6 +118,7 @@ export function MenuClient({
     planExpired: data.planExpired,
   });
   const canOrder = block === null;
+  const accent = normalizeAccentPreset(data.cafe.accent_preset);
   const pausedMessage =
     block === "inactive"
       ? strings.menu.cafeInactive
@@ -193,7 +195,11 @@ export function MenuClient({
   }
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div
+      data-accent={accent}
+      style={accentStyle(accent)}
+      className="min-h-screen bg-background pb-28"
+    >
       <header className="mx-auto max-w-2xl px-4 pb-4 pt-5">
         <div className="flex items-center gap-3">
           {data.cafe.logo_url ? (

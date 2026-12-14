@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { accentStyle, normalizeAccentPreset } from "@/lib/branding";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
@@ -85,9 +86,14 @@ export function OrderTracker({
 
   const currentIndex = steps.findIndex((step) => step.status === order.status);
   const cancelled = order.status === "cancelled";
+  const accent = normalizeAccentPreset(order.cafe.accentPreset);
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div
+      data-accent={accent}
+      style={accentStyle(accent)}
+      className="min-h-screen bg-background pb-12"
+    >
       <div className="mx-auto max-w-lg px-4 pt-6">
         <header className="flex items-center gap-3">
           {order.cafe.logoUrl ? (

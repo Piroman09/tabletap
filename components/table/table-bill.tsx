@@ -13,6 +13,11 @@ import {
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
+import {
+  accentStyle,
+  normalizeAccentPreset,
+  type AccentPreset,
+} from "@/lib/branding";
 import { formatCurrency, formatTime } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { cn } from "@/lib/utils";
@@ -59,10 +64,12 @@ export function TableBill({
   qrToken,
   initialState,
   currency,
+  accent,
 }: {
   qrToken: string;
   initialState: PublicTableState;
   currency: string;
+  accent: AccentPreset;
 }) {
   const [state, setState] = useState(initialState);
   const [pending, setPending] = useState<ServiceRequestType | null>(null);
@@ -169,9 +176,14 @@ export function TableBill({
 
   const closed =
     !state.session && Boolean(state.recentlyClosedAt || closedAfterSession);
+  const resolvedAccent = normalizeAccentPreset(accent);
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div
+      data-accent={resolvedAccent}
+      style={accentStyle(resolvedAccent)}
+      className="min-h-screen bg-background pb-12"
+    >
       <div className="mx-auto max-w-2xl px-4 pt-6">
         <header className="flex items-center gap-3">
           {state.cafe.logoUrl ? (

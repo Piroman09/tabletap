@@ -26,6 +26,7 @@ import {
   loadCart,
   saveCart,
 } from "@/lib/cart";
+import { accentStyle, normalizeAccentPreset } from "@/lib/branding";
 import { formatCurrency, roundMoney } from "@/lib/format";
 import { orderingBlockReason } from "@/lib/plan";
 import { strings } from "@/lib/strings";
@@ -54,6 +55,7 @@ export function CartClient({
     planExpired: data.planExpired,
   });
   const canOrder = block === null;
+  const accent = normalizeAccentPreset(data.cafe.accent_preset);
   const pausedMessage =
     block === "inactive"
       ? strings.menu.cafeInactive
@@ -166,7 +168,11 @@ export function CartClient({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      data-accent={accent}
+      style={accentStyle(accent)}
+      className="min-h-screen bg-background"
+    >
       <div className="mx-auto max-w-2xl px-4 pb-12 pt-5">
         <Link
           href={`/m/${qrToken}`}
@@ -176,13 +182,28 @@ export function CartClient({
           {strings.common.back}
         </Link>
 
-        <div className="mt-4">
-          <h1 className="font-display text-3xl font-bold tracking-tight">
-            {strings.cart.title}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {data.cafe.name} · Table {data.table.label}
-          </p>
+        <div className="mt-4 flex items-center gap-3">
+          {data.cafe.logo_url ? (
+            <Image
+              src={data.cafe.logo_url}
+              alt={data.cafe.name}
+              width={44}
+              height={44}
+              className="h-11 w-11 shrink-0 rounded-full border object-cover"
+            />
+          ) : (
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-base font-bold text-primary">
+              {data.cafe.name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-bold tracking-tight">
+              {strings.cart.title}
+            </h1>
+            <p className="mt-1 truncate text-sm text-muted-foreground">
+              {data.cafe.name} · Table {data.table.label}
+            </p>
+          </div>
         </div>
 
         {pausedMessage && (

@@ -28,7 +28,7 @@ export async function getPublicMenu(
   const { data, error } = await admin
     .from("cafe_tables")
     .select(
-      "id, label, qr_token, is_active, cafe_id, cafes(id, name, logo_url, currency, tax_percent, is_accepting_orders, is_active, plan_expires_at)",
+      "id, label, qr_token, is_active, cafe_id, cafes(id, name, logo_url, currency, tax_percent, accent_preset, is_accepting_orders, is_active, plan_expires_at)",
     )
     .eq("qr_token", qrToken)
     .maybeSingle();

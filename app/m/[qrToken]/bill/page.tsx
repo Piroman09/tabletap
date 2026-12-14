@@ -44,6 +44,7 @@ export default async function TableBillPage({
       qrToken={params.qrToken}
       initialState={tableState}
       currency={menu.cafe.currency}
+      accent={menu.cafe.accent_preset}
     />
   );
 }

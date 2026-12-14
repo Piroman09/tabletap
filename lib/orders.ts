@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_noStore as noStore } from "next/cache";
+import { normalizeAccentPreset } from "@/lib/branding";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { APP_URL } from "@/lib/env";
 import type { OrderStatus, PublicOrder } from "@/lib/types";
@@ -31,8 +32,18 @@ type PublicOrderRow = {
     | { label: string; qr_token: string; is_active: boolean }[]
     | null;
   cafes:
-    | { name: string; logo_url: string | null; currency: string }
-    | { name: string; logo_url: string | null; currency: string }[]
+    | {
+        name: string;
+        logo_url: string | null;
+        currency: string;
+        accent_preset: string;
+      }
+    | {
+        name: string;
+        logo_url: string | null;
+        currency: string;
+        accent_preset: string;
+      }[]
     | null;
   order_items: Array<{
     id: string;
@@ -53,7 +64,7 @@ export async function getPublicOrderByToken(
   const { data, error } = await admin
     .from("orders")
     .select(
-      "id, order_number, status, customer_name, customer_note, subtotal, tax_amount, total, created_at, updated_at, cafe_tables(label, qr_token, is_active), cafes(name, logo_url, currency), order_items(id, item_name, unit_price, quantity, line_total, created_at)",
+      "id, order_number, status, customer_name, customer_note, subtotal, tax_amount, total, created_at, updated_at, cafe_tables(label, qr_token, is_active), cafes(name, logo_url, currency, accent_preset), order_items(id, item_name, unit_price, quantity, line_total, created_at)",
     )
     .eq("public_token", publicToken)
     .maybeSingle();
@@ -121,6 +132,7 @@ export async function getPublicOrderByToken(
       name: cafe.name,
       logoUrl: cafe.logo_url,
       currency: cafe.currency,
+      accentPreset: normalizeAccentPreset(cafe.accent_preset),
     },
     items: items.map((item) => ({
       id: item.id,
