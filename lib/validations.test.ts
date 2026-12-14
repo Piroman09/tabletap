@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EXPENSE_CATEGORIES,
   expenseInputSchema,
+  settingsInputSchema,
   staffInviteSchema,
   staffRoleUpdateSchema,
 } from "./validations";
@@ -128,5 +129,45 @@ describe("staff role schemas", () => {
         role: "kitchen",
       }).success,
     ).toBe(true);
+  });
+});
+
+describe("settings accent schema", () => {
+  const validSettings = {
+    name: "Demo Cafe",
+    address: "",
+    phone: "",
+    taxPercent: "5",
+    isAcceptingOrders: true,
+    logoUrl: null,
+    accentPreset: "forest",
+  };
+
+  it("accepts every accent preset", () => {
+    for (const accentPreset of [
+      "forest",
+      "terracotta",
+      "ocean",
+      "plum",
+      "amber",
+      "ink",
+    ]) {
+      expect(
+        settingsInputSchema.safeParse({ ...validSettings, accentPreset })
+          .success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects unknown or missing accents", () => {
+    expect(
+      settingsInputSchema.safeParse({
+        ...validSettings,
+        accentPreset: "rose",
+      }).success,
+    ).toBe(false);
+    const missing = { ...validSettings } as Record<string, unknown>;
+    delete missing.accentPreset;
+    expect(settingsInputSchema.safeParse(missing).success).toBe(false);
   });
 });

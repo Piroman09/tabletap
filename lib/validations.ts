@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACCENT_PRESETS } from "./branding";
 import { roundMoney, validDateKey } from "./format";
 import { STAFF_ROLES } from "./permissions";
 import type { ExpenseCategory } from "./types";
@@ -67,6 +68,7 @@ export const settingsInputSchema = z.object({
     .max(100, "Tax cannot exceed 100"),
   isAcceptingOrders: z.boolean(),
   logoUrl: z.string().url().nullable().optional(),
+  accentPreset: z.enum(ACCENT_PRESETS),
 });
 
 export const staffRoleSchema = z.enum(STAFF_ROLES);

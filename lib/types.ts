@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import type { AccentPreset } from "./branding";
 
 export type OrderStatus = "new" | "preparing" | "ready" | "served" | "cancelled";
 export type MemberRole = "owner" | "manager" | "staff" | "kitchen";
@@ -13,6 +14,7 @@ export interface Cafe {
   phone: string | null;
   currency: string;
   tax_percent: number;
+  accent_preset: AccentPreset;
   is_accepting_orders: boolean;
   is_active: boolean;
   plan_expires_at: string | null;
@@ -127,6 +129,7 @@ export interface PublicOrder {
     name: string;
     logoUrl: string | null;
     currency: string;
+    accentPreset: AccentPreset;
   };
   items: Array<{
     id: string;
@@ -159,6 +162,7 @@ export interface PublicMenuData {
     | "logo_url"
     | "currency"
     | "tax_percent"
+    | "accent_preset"
     | "is_accepting_orders"
     | "is_active"
     | "plan_expires_at"
