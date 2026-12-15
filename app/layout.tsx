@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Bricolage_Grotesque } from "next/font/google";
 import { ThemeColor } from "@/components/theme/theme-color";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -19,10 +18,11 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-const displayFont = Bricolage_Grotesque({
-  subsets: ["latin"],
+const displayFont = localFont({
+  src: "./fonts/BricolageGrotesque-Variable.woff2",
   variable: "--font-display",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
